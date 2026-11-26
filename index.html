@@ -17,9 +17,22 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
 header{position:fixed;left:28px;top:20px;z-index:6;pointer-events:none}
 header h1{margin:0;font-size:clamp(30px,3.4vw,46px);line-height:1}
 header .en{font-size:17px}
-#steps{display:flex;gap:6px;margin-top:10px;padding:0;list-style:none;font-size:13px;color:var(--soft)}
-#steps li{padding:1px 10px;border:1px solid rgba(46,42,36,.3);border-radius:999px;background:rgba(237,226,203,.7)}
-#steps li.on{border-color:var(--red);color:var(--red)}
+#steps{display:flex;gap:8px;margin-top:12px;padding:0;list-style:none;font-size:13px;color:var(--soft)}
+#steps li{padding:4px 12px;border:1px solid rgba(46,42,36,.25);background:rgba(237,226,203,.75);display:flex;flex-direction:column;line-height:1.35;opacity:.6}
+#steps li b{font-size:15px;color:var(--ink);font-weight:600}
+#steps li.on{border-color:var(--red);opacity:1;box-shadow:inset 0 -3px 0 var(--red)}
+#steps li.done{opacity:.85}
+#announce{position:fixed;left:0;right:0;top:40%;text-align:center;z-index:8;pointer-events:none;opacity:0;transition:opacity .6s}
+#announce.on{opacity:1}
+#an1{font-size:clamp(48px,7vw,92px);line-height:1;color:var(--ink);text-shadow:0 0 30px var(--paper),0 0 12px var(--paper)}
+#an2{font-size:20px;color:var(--red);margin-top:10px;text-shadow:0 0 12px var(--paper)}
+#big{position:fixed;inset:0;z-index:9;background:rgba(46,42,36,.55);display:flex;align-items:center;justify-content:center}
+#big .bx{background:var(--paper);border:1px solid var(--ink);padding:16px;max-width:min(820px,92vw);display:flex;gap:18px;align-items:flex-start;box-shadow:0 30px 60px -30px #000}
+#big img{max-height:72vh;max-width:56vw;object-fit:contain;background:var(--paper2);border-radius:160px 160px 4px 4px;border:2px solid var(--gold)}
+#big .bt{display:flex;gap:12px;max-width:260px}
+#big .vt{writing-mode:vertical-rl;font-family:"Ma Shan Zheng",serif;font-size:26px;color:var(--red);border-right:2px solid var(--red);padding-right:6px;letter-spacing:.15em}
+#big b{font-size:17px;line-height:1.4}
+#big a{color:var(--red)}
 .panel{position:fixed;z-index:6;background:rgba(226,211,180,.92);border:1px solid var(--ink);padding:22px 24px;max-width:400px;box-shadow:0 18px 40px -26px #4a3520}
 #ask{right:32px;top:50%;transform:translateY(-50%)}
 #ask .big{font-size:34px;line-height:1.1;margin-bottom:8px}
@@ -41,8 +54,8 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--red);outline-of
 #breath{font-family:"Ma Shan Zheng",serif;font-size:30px;color:var(--green);min-height:1.3em}
 #score{height:6px;background:rgba(46,42,36,.12);margin:6px 0 2px}
 #score i{display:block;height:100%;width:0;background:var(--green);transition:width .1s}
-#see{right:28px;top:72px;max-width:440px;padding:14px 18px}
-#see .big{font-size:26px;line-height:1.15}
+#see{right:28px;top:70px;max-width:430px;padding:12px 16px}
+#see .big{font-size:24px;line-height:1.15}
 #legend{position:fixed;left:28px;bottom:22px;z-index:6;font-size:13px;color:var(--soft);max-width:420px}
 #legend b{color:var(--ink);font-weight:600}
 .sw{display:inline-block;width:9px;height:9px;border-radius:50%;margin:0 3px 0 10px;vertical-align:middle}
@@ -62,7 +75,9 @@ footer{position:fixed;right:28px;bottom:2px;font-size:11px;color:var(--soft);z-i
 <body>
 <canvas id="c"></canvas>
 <header><h1 class="hf">问心 · 结印 · 见众</h1><div class="en">a sand mandala of 1,500 Buddhist objects at The Met</div>
-<ul id="steps"><li>问心</li><li>结印</li><li>见众</li></ul></header>
+<ol id="steps"><li><b>① 问心</b><span>写一句心事</span></li><li><b>② 结印</b><span>照着摆手势</span></li><li><b>③ 见众</b><span>看同一手印的造像</span></li></ol></header>
+<div id="announce"><div class="hf" id="an1"></div><div id="an2"></div></div>
+<div id="big" class="hidden"><div class="bx"><img id="bimg" alt=""><div class="bt"><div class="vt" id="bvt"></div><div><b id="btitle"></b><p class="cap" id="bmeta"></p><p class="cap">张开手掌或点击任意处关闭 · <a id="blink" target="_blank" rel="noopener">在 Met 查看</a></p></div></div></div></div>
 <div id="seals"></div>
 
 <div id="ask" class="panel">
@@ -81,17 +96,17 @@ footer{position:fixed;right:28px;bottom:2px;font-size:11px;color:var(--soft);z-i
   <div id="score"><i></i></div>
   <div class="row" style="align-items:center;justify-content:space-between;margin-top:6px"><div id="breath"></div><button id="sim" title="没有摄像头时按住，模拟手印达标">按住模拟</button></div>
   <p class="cap" id="hint">照着淡墨的手摆好，保持三次呼吸。</p>
-  <div class="row" style="margin-top:4px"><button id="back">换一个</button></div>
+  <div class="row" style="margin-top:4px"><button id="back">换一个</button><button class="camb">关闭摄像头</button></div>
 </div>
 
 <div id="see" class="panel hidden">
   <div class="big hf" id="stitle"></div>
   <p class="cap" id="sdesc" style="margin:8px 0 0"></p>
-  <div class="row"><button class="pri" id="again">再结一个印</button><button id="toM">散回坛城</button></div>
+  <div class="row"><button class="pri" id="again">再结一个印</button><button id="toM">散回坛城</button><button class="camb">关闭摄像头</button></div>
 </div>
 
 <div id="legend"><b>沙坛城读法</b>：每一粒沙是 Met 的一件佛教藏品（共 <span id="nall"></span> 件）。扇区是地区，越靠外年代越晚，金圈分别是公元 500 / 1000 / 1500 / 2000 年。<br>
-<span class="sw" style="background:#5e8c74"></span>佛<span class="sw" style="background:#9cbca1"></span>菩萨<span class="sw" style="background:#9c543c"></span>观音<span class="sw" style="background:#b48454"></span>罗汉弟子<span class="sw" style="background:#843c24"></span>曼荼罗<span class="sw" style="background:#8a7d68"></span>其他</div>
+形状 = 尊像：● 佛　❀ 菩萨　💧 观音　■ 罗汉弟子　◆ 曼荼罗　· 其他<br>质感 = 材质：实心粗颗粒是雕塑，带圈半透明是绘画</div>
 <div id="card"><img id="cimg" alt=""><b id="ctitle"></b><span class="cap" id="cmeta"></span></div>
 <div id="tip"></div>
 <div id="status"></div>
@@ -141,6 +156,7 @@ const MUDLAB=[
 [75409,'vitarka','Buddha Preaching the Dharma','Sri Lanka (Kandy)','18th c.','2010_475_6_O1.jpg'],
 [690059,'vitarka','The Historical Buddha Preaching (Kako genzai inga kyō)','Japan, Nara','mid-8th c.','DP-757-002.jpg']
 ];
+const SAMPLE=[[61820, "Seated Buddha, probably Shakyamuni (Shijiamouni)", "China", "late 4th–early 5th century", "DP-15581-062.jpg", 400], [53808, "Maitreya with attendant bodhisattvas", "China", "Northern Wei dynasty", "24_27_O.JPG", 460], [61512, "Standing Buddha", "China", "Northern Wei dynasty", "12_134_26_183323.JPG", 460], [36038, "Buddha with radiate halo and mandorla", "China (Xinjiang, Turfan area)", "5th–6th century", "DP170106.jpg", 499], [39906, "Buddha", "Xinjiang Uyghur Autonomous Region", "ca. 6th century", "30_32_6.jpg", 500], [42711, "Bodhisattva (Maitreya) with crossed ankles", "China", "ca. 470–80", "DP170134.jpg", 475], [42712, "Bodhisattva (Maitreya) with crossed ankles", "China", "ca. 480–90", "DP170267.jpg", 485], [42733, "Buddha Maitreya (Mile)", "China", "dated 486", "DP170102.jpg", 486], [42719, "Buddha Dipankara (Randengfo)", "China", "dated 495", "DP164037.jpg", 495], [39985, "Seated Dipankara Buddha with Flaming Shoulders", "China (Xinjiang)", "6th–7th century", "DP269544.jpg", 599], [49574, "Buddha with Two Disciples", "China (Xinjiang)", "ca. 6th–7th century", "DP360994.jpg", 599], [49573, "Three Bodhisattvas", "China (Xinjiang)", "ca. 6th–7th century", "DP338614.jpg", 599], [42708, "Bodhisattva in pensive pose", "China", "early 6th century", "DP219039.jpg", 516], [51555, "The Thousand Buddha Grotto", "China", "dated 690–691", "DP-32401-001.jpg", 650], [42707, "Emperor Xiaowen and his entourage worshipping the Buddha", "China", "ca. 522–23", "DP170138.jpg", 522], [42162, "Buddha Maitreya (Mile) Altarpiece", "China", "dated 524", "DP217575.jpg", 524], [40407, "The Visit of Manjushri to Vimalakirti (base of stele)", "China", "dated 533–43", "DP228206.jpg", 538], [42709, "Buddha", "China", "mid-6th century", "DP170196.jpg", 550], [61650, "Right hand of Buddha", "China (Northern Xiangtangshan, North Cave)", "ca. 550–560", "DP170109.jpg", 555], [42718, "Bodhisattva, probably Avalokiteshvara (Guanyin)", "China", "ca. 550–560", "DP213356.jpg", 555], [42704, "Head of a Buddha", "China (Southern Xiangtangshan)", "ca. 565–75", "DP170271.jpg", 570], [42703, "Bodhisattva Avalokiteshvara (Guanyin)", "China", "late 6th–early 7th century", "DP170108.jpg", 600], [54208, "Bodhisattva Avalokiteshvara (Guanyin)", "China", "late 6th century", "DP170097.jpg", 583], [61814, "Buddha Maitreya with Ananda and Kasyapa", "China", "dated 583", "DP-38580-001.jpg", 583], [61778, "Buddha Shakyamuni", "China", "Sui dynasty", "DP-38581-001.jpg", 599], [42163, "Buddha, probably Amitabha", "China", "early 7th century", "DP-15581-004.jpg", 616], [40326, "Standing Buddha", "Central Asia", "7th century", "30_32_98.JPG", 649], [44798, "Stele with Avalokiteshvara and Mahasthamaprapta", "China (Henan)", "mid- to late 7th century", "DP213352.jpg", 674], [54082, "Bodhisattva Avalokiteshvara (Guanyin)", "China", "late 7th–early 8th century", "DP170121.jpg", 700], [39756, "Buddha", "China", "dated 680", "DP164053.jpg", 680], [54080, "Seated Buddha Vairocana", "China", "early 8th century", "DP170158.jpg", 716], [54207, "Bodhisattva Avalokiteshvara (Guanyin)", "China", "8th century", "DP170149.jpg", 749], [61772, "Seated bodhisattva, probably Manjushri (Wenshu)", "China", "8th–9th century", "DP164043.jpg", 799], [42723, "Monk, probably Ananda (Anantuo)", "China", "8th century", "DP170269.jpg", 749], [61773, "Buddha", "China", "dated 717", "DP170230.jpg", 717], [61506, "Stele with Pure Land Imagery", "China", "dated 758", "DP-39964-001.jpg", 758], [51556, "Part of a Buddhistic Sutra", "China", "dated 797", "DP215378_CRD.jpg", 797], [49570, "Bodhisattva", "Xinjiang Uyghur Autonomous Region", "9th–10th century", "47_18_132.JPG", 899], [61747, "Bodhisattva", "China", "9th–10th century", "DP164025.jpg", 899], [73823, "Banner with Bodhisattva, possibly Mahamayuri", "China (Dunhuang area, Gansu Province)", "9th–10th century", "DP-16996-001.jpg", 899], [38198, "Standing Buddha Offering Protection", "India (Uttar Pradesh, Mathura)", "late 5th century", "DT237.jpg", 483], [38541, "Portable Shrine with the Buddha Shakyamuni Preaching his First Sermon", "Pakistan (Gandhara)", "5th–6th century", "1991_407_1_DP123388.jpg", 499], [38230, "Meditating Buddha", "Pakistan (Gandhara)", "ca. 3rd–5th century", "1984_486_6_238172.jpg", 349], [76445, "Enthroned Buddha Granting Boons", "Pakistan (Gilgit Kingdom)", "ca. 600", "DP249856.jpg", 600], [38965, "Buddha Offering Protection", "India (probably Bihar)", "late 6th–early 7th century", "DP-15581-036.jpg", 600], [38987, "Preaching Buddha", "Kashmir or Pakistan", "8th century", "DT5713.jpg", 749], [50415, "Minature Hand in Vitarka Mudra", "Indonesia (Java)", "8th–10th century", "1998_544_448.JPG", 874], [38978, "Buddha in Meditation Posture", "Sri Lanka", "ca. 9th century", "1986_149.jpg", 850], [74832, "Buddha Expounding the Dharma", "Sri Lanka", "late 8th century", "DP210601.jpg", 783]];
 const REG=['南亚 · 犍陀罗','丝路 · 新疆中亚','中国 · 敦煌与中原','朝鲜半岛','日本','西藏 · 喜马拉雅','东南亚'];
 // 传播顺序：南亚 → 丝路 → 中国 → 朝鲜 → 日本；另两支：东南亚、西藏
 const LANE=[0,1,2,3,4,5,6];
@@ -168,32 +184,91 @@ const labCount={};KEYS.forEach(k=>labCount[k]=G.filter(g=>g.labs.includes(k)).le
 const cv=document.getElementById('c'),cx=cv.getContext('2d');let W=0,H=0,DPR=1;
 function size(){DPR=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;cx.setTransform(DPR,0,0,DPR,0,0);layout()}
 const Y0=-50,Y1=2030;
-let C={x:0,y:0,R:0},TL={x0:0,x1:0,y0:0,lh:0};
+let C={x:0,y:0,R:0},TL={x0:0,x1:0,y0:0,lh:0},WALL={y0:0,y1:0};
 function yr2r(y){return C.R*(.16+.84*Math.max(0,Math.min(1,(y-Y0)/(Y1-Y0))))}
 function sectorA(r){return -Math.PI/2+r*(Math.PI*2/7)}
+function tx(y){return TL.x0+(TL.x1-TL.x0)*(y-Y0)/(Y1-Y0)}
+function laneY(r){return TL.y0+TL.lh*(r+.5)}
 function layout(){
  const side=W>820?Math.min(W*.42,460):0;
  C.x=(W-side)/2+(W>820?-10:0);C.y=H*.5;C.R=Math.min((W-side)*.38,H*.34);
- TL.x0=Math.max(150,W*.13);TL.x1=W-60;TL.y0=W>820?H*.31:H*.17;TL.lh=(H*(W>820?.55:.5))/7;
+ TL.x0=Math.max(150,W*.13);TL.x1=W-60;
+ WALL.y0=H*.25;WALL.y1=H*.52;
+ TL.y0=H*.55;TL.lh=(H*.33)/7;
  const bins={};
  G.forEach(g=>{
   const a0=sectorA(g.r),span=Math.PI*2/7;
-  g.ma=a0+span*(.06+.88*g.rnd);g.mr=yr2r(g.y)+ (g.rnd2-.5)*C.R*.035;
+  g.ma=a0+span*(.06+.88*g.rnd);g.mr=yr2r(g.y)+(g.rnd2-.5)*C.R*.035;
   g.mx=C.x+Math.cos(g.ma)*g.mr;g.my=C.y+Math.sin(g.ma)*g.mr;
   const key=g.r+'_'+Math.round(g.y/12);const k=bins[key]=(bins[key]||0)+1;
-  const off=(k%2?1:-1)*Math.ceil((k-1)/2)*3.1;const lim=TL.lh*.42;
-  const wrap=Math.floor(Math.abs(off)/lim);
-  g.tx=tx(g.y)+wrap*3.1*(k%2?1:-1)+(g.rnd3-.5)*2;g.ty=TL.y0+TL.lh*(LANE[g.r]+.5)+((Math.abs(off)%lim)*Math.sign(off||1));
+  const off=(k%2?1:-1)*Math.ceil((k-1)/2)*2.6;const lim=TL.lh*.44;const wrap=Math.floor(Math.abs(off)/lim);
+  g.tx=tx(g.y)+wrap*2.8*(k%2?1:-1)+(g.rnd3-.5)*2;g.ty=laneY(g.r)+((Math.abs(off)%lim)*Math.sign(off||1));
   if(!g.x){g.x=g.mx;g.yy=g.my}
  });
+ layoutWall();
 }
-function tx(y){return TL.x0+(TL.x1-TL.x0)*(y-Y0)/(Y1-Y0)}
 addEventListener('resize',size);
 
+/* ---------- 千佛壁 niches ---------- */
+const imgCache={};
+function getImg(f){if(!imgCache[f]){const im=new Image();im.decoding='async';im.src=IMG+f;imgCache[f]=im}return imgCache[f]}
+let NICHES=[];
+function buildNiches(key){
+ const seen=new Set(),list=[];
+ MUDLAB.filter(r=>r[1]===key).forEach(r=>{if(seen.has(r[0]))return;seen.add(r[0]);const g=G.find(q=>q.id===r[0]);list.push({id:r[0],title:r[2],meta:r[3]+' · '+r[4],img:r[5],y:g?g.y:yearOf(r[4]),r:g?g.r:0,hit:1,g})});
+ SAMPLE.forEach(r=>{if(seen.has(r[0]))return;seen.add(r[0]);const g=G.find(q=>q.id===r[0]);list.push({id:r[0],title:r[1],meta:r[2]+' · '+r[3],img:r[4],y:g?g.y:r[5],r:g?g.r:2,hit:0,g})});
+ NICHES=list.map(n=>Object.assign(n,{s:0,ts:0,x:0,yy:0,appear:0}));layoutWall();
+}
+function yearOf(s){const m=s.match(/(\d{3,4})/);if(m)return +m[1];const c=s.match(/(\d+)(st|nd|rd|th)/);return c?(+c[1]-1)*100+50:800}
+function layoutWall(){
+ if(!NICHES.length)return;
+ const hits=NICHES.filter(n=>n.hit).sort((a,b)=>a.y-b.y),bg=NICHES.filter(n=>!n.hit).sort((a,b)=>a.y-b.y);
+ const sp=60,rowsY=[WALL.y0+118,WALL.y0+198],last=[-1e9,-1e9];
+ hits.forEach(n=>{const x0=tx(n.y);let r=last[0]<=last[1]?0:1;if(x0>=last[0]+sp)r=0;else if(x0>=last[1]+sp)r=1;const x=Math.max(x0,last[r]+sp);last[r]=x;n.bx=x;n.by=rowsY[r];n.base=1});
+ const over=Math.max(0,Math.max(...last)-(TL.x1-24));if(over>0)hits.forEach(n=>n.bx-=over*(n.bx-TL.x0)/(TL.x1-TL.x0));
+ const lr=[-1e9,-1e9,-1e9];bg.forEach((n,i)=>{const r=i%3;let x=tx(n.y);if(x<lr[r]+24)x=lr[r]+24;lr[r]=x;n.bx=x;n.by=WALL.y0+14+r*24;n.base=.36});
+}
+function arch(c,x,y,w,h){const r=w/2;c.beginPath();c.moveTo(x-r,y+h/2);c.lineTo(x-r,y-h/2+r);c.arc(x,y-h/2+r,r,Math.PI,0);c.lineTo(x+r,y+h/2);c.closePath()}
+function drawNiche(n,focusK){
+ const w=46*n.s,h=62*n.s;if(w<2)return;const x=n.x,y=n.yy;
+ cx.save();cx.globalAlpha=Math.min(1,n.appear)*(n.hit?1:.75);
+ // link line down to its grain on the lane
+ if(n.hit&&n.g){cx.strokeStyle='rgba(180,132,84,.55)';cx.lineWidth=1;cx.beginPath();cx.moveTo(x,y+h/2);cx.lineTo(n.g.x,n.g.yy);cx.stroke()}
+ cx.fillStyle='#e2d3b4';arch(cx,x,y,w+8,h+8);cx.fill();
+ cx.save();arch(cx,x,y,w,h);cx.clip();cx.fillStyle='#d8c7a5';cx.fillRect(x-w,y-h,w*2,h*2);
+ const im=getImg(n.img);if(im.complete&&im.naturalWidth){const sc=Math.max(w/im.naturalWidth,h/im.naturalHeight);const iw=im.naturalWidth*sc,ih=im.naturalHeight*sc;
+  if(!n.hit)cx.filter='sepia(.8) saturate(.6)';cx.drawImage(im,x-iw/2,y-ih/2,iw,ih);cx.filter='none'}
+ cx.restore();
+ cx.strokeStyle=n.hit?'#2e2a24':'rgba(46,42,36,.5)';cx.lineWidth=n.hit?1.6:1;arch(cx,x,y,w+8,h+8);cx.stroke();
+ if(n.hit){cx.strokeStyle='#b48454';cx.lineWidth=1;arch(cx,x,y,w+3,h+3);cx.stroke();
+  // lotus base
+  cx.fillStyle='#9c543c';cx.globalAlpha*=.75;for(let i=-2;i<=2;i++){cx.beginPath();cx.ellipse(x+i*w*.16,y+h/2+6,w*.1,4*Math.max(1,n.s*.6),0,0,Math.PI*2);cx.fill()}}
+ cx.restore();
+ if(focusK>.4&&n.hit){ // vertical label
+  cx.save();cx.globalAlpha=Math.min(1,(focusK-.4)*2);const lx=x+w/2+16,ly=y-h/2;cx.strokeStyle='#9c543c';cx.lineWidth=1.5;cx.beginPath();cx.moveTo(lx-6,ly);cx.lineTo(lx-6,ly+Math.min(h,240));cx.stroke();
+  cx.fillStyle='#9c543c';cx.font='20px "Ma Shan Zheng",serif';const lab=M[st.key].n+' · '+(n.y<0?'前'+(-n.y):n.y)+'年';[...lab].forEach((ch,i)=>cx.fillText(ch,lx,ly+18+i*21));
+  cx.fillStyle='#2e2a24';cx.font='13px "Noto Serif SC",serif';const words=n.title.length>34?n.title.slice(0,34)+'…':n.title;cx.fillText(words,x-w/2,y+h/2+28);cx.fillStyle='#6b5f4e';cx.fillText(n.meta,x-w/2,y+h/2+46);cx.restore()}
+}
+
+/* ---------- grain shapes (尊像) & textures (材质) ---------- */
+function grain(g,x,y,r,col,al){
+ cx.globalAlpha=al;cx.fillStyle=col;cx.strokeStyle=col;
+ const paint=g.c==='p';
+ switch(g.d){
+  case 'P':cx.beginPath();cx.ellipse(x,y,r*.55,r*1.25,g.rnd*6.28,0,Math.PI*2);break; // 菩萨: 莲瓣
+  case 'G':cx.beginPath();cx.moveTo(x,y-r*1.5);cx.quadraticCurveTo(x+r*1.1,y+r*.2,x,y+r);cx.quadraticCurveTo(x-r*1.1,y+r*.2,x,y-r*1.5);break; // 观音: 水滴
+  case 'A':cx.beginPath();cx.rect(x-r*.85,y-r*.85,r*1.7,r*1.7);break; // 罗汉: 方
+  case 'M':cx.beginPath();cx.moveTo(x,y-r*1.3);cx.lineTo(x+r*1.3,y);cx.lineTo(x,y+r*1.3);cx.lineTo(x-r*1.3,y);cx.closePath();break; // 曼荼罗: 菱
+  case 'O':cx.beginPath();cx.arc(x,y,r*.6,0,Math.PI*2);break;
+  default:cx.beginPath();cx.arc(x,y,r,0,Math.PI*2)}
+ if(paint){cx.globalAlpha=al*.45;cx.fill();cx.globalAlpha=al;cx.lineWidth=.7;cx.stroke()}
+ else{cx.fill();if(g.c==='s'&&r>1.4){cx.globalAlpha=al*.5;cx.fillStyle='#ede2cb';cx.fillRect(x-r*.3+g.rnd2*r*.4,y-r*.4,.9,.9)}}
+}
+
 /* ---------- state ---------- */
-const st={step:0,key:null,text:'',prog:0,mode:0,modeT:0,t0:performance.now(),done:[],sand:[],hover:null};
-// mode: 0 = mandala, 1 = timeline (transition progress modeT 0..1)
+const st={step:0,key:null,text:'',prog:0,mode:0,modeT:0,t0:performance.now(),done:[],sand:[],hover:null,focusX:-1,focusYear:0,lastMouse:0,big:null};
 const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
 
 function drawMandalaGuides(a){
  if(a<=0)return;cx.save();cx.globalAlpha=a;
@@ -201,58 +276,100 @@ function drawMandalaGuides(a){
  [500,1000,1500,2000].forEach(y=>{cx.beginPath();cx.arc(C.x,C.y,yr2r(y),0,Math.PI*2);cx.stroke()});
  cx.font='12px "Noto Serif SC",serif';cx.fillStyle='rgba(107,95,78,.85)';cx.textAlign='center';
  [500,1000,1500,2000].forEach(y=>cx.fillText(y,C.x,C.y-yr2r(y)-3));
- // sector petals
  for(let r=0;r<7;r++){const a0=sectorA(r),a1=a0+Math.PI*2/7,am=(a0+a1)/2;
   cx.strokeStyle='rgba(46,42,36,.28)';cx.beginPath();cx.moveTo(C.x+Math.cos(a0)*C.R*.14,C.y+Math.sin(a0)*C.R*.14);
   const R2=C.R*1.04;cx.quadraticCurveTo(C.x+Math.cos(a0)*R2*.95,C.y+Math.sin(a0)*R2*.95,C.x+Math.cos(am)*R2*1.07,C.y+Math.sin(am)*R2*1.07);
   cx.quadraticCurveTo(C.x+Math.cos(a1)*R2*.95,C.y+Math.sin(a1)*R2*.95,C.x+Math.cos(a1)*C.R*.14,C.y+Math.sin(a1)*C.R*.14);cx.stroke();
   cx.fillStyle='rgba(46,42,36,.8)';cx.font='14px "Noto Serif SC",serif';
-  const lx=C.x+Math.cos(am)*C.R*1.17,ly=C.y+Math.sin(am)*C.R*1.17;cx.fillText(REG[r].split(' · ')[0],lx,ly+5)}
+  cx.fillText(REG[r].split(' · ')[0],C.x+Math.cos(am)*C.R*1.17,C.y+Math.sin(am)*C.R*1.17+5)}
  cx.beginPath();cx.arc(C.x,C.y,C.R*.12,0,Math.PI*2);cx.strokeStyle='rgba(156,84,60,.6)';cx.stroke();
+ cx.restore();
+}
+// 传播路线：犍陀罗 → 丝路 → 敦煌 → 朝鲜 → 日本；支线 → 西藏、东南亚
+function routePts(){return [[tx(100),laneY(0)],[tx(350),laneY(1)],[tx(450),laneY(2)],[tx(560),laneY(3)],[tx(620),laneY(4)]]}
+function drawRoute(p){
+ if(p<=0)return;const P=routePts();cx.save();
+ cx.strokeStyle='rgba(94,140,116,.75)';cx.lineWidth=3;cx.lineCap='round';
+ const seg=P.length-1,tot=p*seg;cx.beginPath();cx.moveTo(...P[0]);
+ for(let i=0;i<seg;i++){const f=clamp(tot-i);if(f<=0)break;const a=P[i],b=P[i+1];const mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2-12;
+  // partial quadratic
+  const q=(t)=>[(1-t)*(1-t)*a[0]+2*(1-t)*t*mx+t*t*b[0],(1-t)*(1-t)*a[1]+2*(1-t)*t*my+t*t*b[1]];for(let k=1;k<=12;k++){const pt=q(f*k/12);cx.lineTo(...pt)}}
+ cx.stroke();
+ if(p>.6){cx.globalAlpha=(p-.6)/.4;cx.setLineDash([3,5]);cx.lineWidth=2;cx.beginPath();cx.moveTo(tx(450),laneY(0));cx.quadraticCurveTo(tx(600),laneY(3),tx(650),laneY(5));cx.moveTo(tx(300),laneY(0));cx.quadraticCurveTo(tx(500),laneY(4),tx(550),laneY(6));cx.stroke();cx.setLineDash([])}
+ // nodes
+ cx.globalAlpha=Math.min(1,p*2);cx.fillStyle='#5e8c74';P.forEach((q,i)=>{if(i<=tot+.01){cx.beginPath();cx.arc(q[0],q[1],4,0,Math.PI*2);cx.fill()}});
  cx.restore();
 }
 function drawTimelineGuides(a){
  if(a<=0)return;cx.save();cx.globalAlpha=a;
- // Dunhuang period band in the China lane
- const ly=TL.y0+TL.lh*2;cx.fillStyle='rgba(156,188,161,.16)';cx.fillRect(tx(366),ly,tx(1368)-tx(366),TL.lh);
+ const ly=TL.y0+TL.lh*2;cx.fillStyle='rgba(156,188,161,.18)';cx.fillRect(tx(366),ly,tx(1368)-tx(366),TL.lh);
  cx.strokeStyle='rgba(180,132,84,.7)';cx.lineWidth=1;cx.font='11px "Noto Serif SC",serif';cx.fillStyle='rgba(132,60,36,.9)';cx.textAlign='left';
- DH.forEach(([y,n],i)=>{const x=tx(y);cx.beginPath();cx.moveTo(x,ly);cx.lineTo(x,ly+6);cx.stroke();if(n&&/北魏|隋|初唐|盛唐|晚唐|宋|元/.test(n))cx.fillText(n,x+2,ly+15)});
- cx.fillStyle='rgba(132,60,36,.9)';cx.font='12px "Noto Serif SC",serif';cx.fillText('莫高窟营建（366–1368）',tx(366),ly-4);
- for(let r=0;r<7;r++){const y=TL.y0+TL.lh*r;cx.strokeStyle='rgba(46,42,36,.15)';cx.beginPath();cx.moveTo(TL.x0-8,y+TL.lh);cx.lineTo(TL.x1,y+TL.lh);cx.stroke();
-  cx.fillStyle='#2e2a24';cx.font='14px "Noto Serif SC",serif';cx.textAlign='right';cx.fillText(REG[r],TL.x0-14,y+TL.lh/2+5)}
+ DH.forEach(([y,n])=>{const x=tx(y);cx.beginPath();cx.moveTo(x,ly);cx.lineTo(x,ly+5);cx.stroke();if(n&&/北魏|隋|盛唐|晚唐|宋|元/.test(n))cx.fillText(n,x+2,ly+13)});
+ for(let r=0;r<7;r++){const y=TL.y0+TL.lh*r;cx.strokeStyle='rgba(46,42,36,.13)';cx.beginPath();cx.moveTo(TL.x0-8,y+TL.lh);cx.lineTo(TL.x1,y+TL.lh);cx.stroke();
+  cx.fillStyle='#2e2a24';cx.font='13px "Noto Serif SC",serif';cx.textAlign='right';cx.fillText(REG[r],TL.x0-14,y+TL.lh/2+4)}
  cx.textAlign='center';cx.fillStyle='rgba(107,95,78,.9)';cx.font='12px "Noto Serif SC",serif';
- for(let y=0;y<=2000;y+=250){const x=tx(y);cx.fillText(y===0?'公元元年':y,x,TL.y0+TL.lh*7+18);cx.strokeStyle='rgba(46,42,36,.12)';cx.beginPath();cx.moveTo(x,TL.y0);cx.lineTo(x,TL.y0+TL.lh*7);cx.stroke()}
- // transmission arrow
- cx.strokeStyle='rgba(156,84,60,.35)';cx.setLineDash([4,5]);cx.beginPath();
- cx.moveTo(tx(150),TL.y0+TL.lh*.5);cx.bezierCurveTo(tx(400),TL.y0+TL.lh*1.5,tx(450),TL.y0+TL.lh*2.5,tx(550),TL.y0+TL.lh*2.5);cx.bezierCurveTo(tx(600),TL.y0+TL.lh*3.5,tx(650),TL.y0+TL.lh*4.5,tx(700),TL.y0+TL.lh*4.5);cx.stroke();cx.setLineDash([]);
- // you
- const ux=tx(2026),uy=TL.y0+TL.lh*7+42;cx.fillStyle='#c8442c';cx.beginPath();cx.arc(ux-6,uy,6+Math.sin(performance.now()/400)*1,0,Math.PI*2);cx.fill();
- cx.textAlign='right';cx.font='14px "Ma Shan Zheng",serif';cx.fillText('你 · 2026',ux-18,uy+5);
+ for(let y=0;y<=2000;y+=250){const x=tx(y);cx.fillText(y===0?'公元元年':y,x,TL.y0+TL.lh*7+16);cx.strokeStyle='rgba(46,42,36,.1)';cx.beginPath();cx.moveTo(x,TL.y0);cx.lineTo(x,TL.y0+TL.lh*7);cx.stroke()}
+ // wall label
+ cx.textAlign='left';cx.fillStyle='rgba(107,95,78,.9)';cx.font='13px "Noto Serif SC",serif';cx.fillText('千佛壁 · 亮框大龛：结同一手印的造像　淡褐小龛：敦煌同期的 Met 藏品',TL.x0,WALL.y0-16);
+ const ux=tx(2026),uy=TL.y0+TL.lh*7+36;cx.fillStyle='#c8442c';cx.beginPath();cx.arc(ux-6,uy,6+Math.sin(performance.now()/400),0,Math.PI*2);cx.fill();
+ cx.textAlign='right';cx.font='15px "Ma Shan Zheng",serif';cx.fillText('你 · 2026',ux-18,uy+5);
  cx.restore();
 }
+function drawFocus(a){
+ if(a<=0||st.focusX<0)return;const x=st.focusX;cx.save();cx.globalAlpha=a;
+ const g=cx.createLinearGradient(x-60,0,x+60,0);g.addColorStop(0,'rgba(180,132,84,0)');g.addColorStop(.5,'rgba(180,132,84,.14)');g.addColorStop(1,'rgba(180,132,84,0)');cx.fillStyle=g;cx.fillRect(x-60,WALL.y0-20,120,TL.y0+TL.lh*7-WALL.y0+20);
+ cx.strokeStyle='#b48454';cx.lineWidth=1.2;cx.beginPath();cx.moveTo(x,WALL.y0-20);cx.lineTo(x,TL.y0+TL.lh*7);cx.stroke();
+ cx.fillStyle='#843c24';cx.font='14px "Noto Serif SC",serif';cx.textAlign='center';const y=Math.round(st.focusYear);cx.fillText(y<0?'公元前'+(-y):'公元 '+y,x,TL.y0+TL.lh*7+34);
+ cx.restore();
+}
+let lastF=performance.now();
 function frame(now){
- cx.clearRect(0,0,W,H);
- const t=(now-st.t0)/1000;
- // mode tween
- const fdt=Math.min(.05,(now-(st.lf||now))/1000);st.lf=now;const target=st.mode;const step=fdt/3.2;st.modeT=target>st.modeT?Math.min(target,st.modeT+step):Math.max(target,st.modeT-step);
- const mT=ease(st.modeT);
- drawMandalaGuides(1-mT*1.6);drawTimelineGuides(mT*1.6-.6);
- const rot=t*.02*(1-mT);
- const key=st.key,glowA=st.step>=1&&key?Math.min(1,st.prog*1.2+(st.step>=2?1:0)):0;
+ const fdt=Math.min(.05,(now-lastF)/1000);lastF=now;const t=(now-st.t0)/1000;
+ // 1 → timeline over 5s; 0 → mandala over 2.5s
+ const target=st.mode;st.modeT=target>st.modeT?Math.min(1,st.modeT+fdt/5):Math.max(0,st.modeT-fdt/2.5);
+ const p=st.modeT,going=target===1;
+ // paper wash: leaves trails while sand is moving
+ const moving=p>0&&p<1;cx.globalAlpha=moving?.22:1;cx.fillStyle='#ede2cb';cx.fillRect(0,0,W,H);cx.globalAlpha=1;
+ drawMandalaGuides(1-p*2.5);
+ const tlA=clamp((p-.55)/.3);drawTimelineGuides(tlA);drawRoute(going?clamp((p-.35)/.55):tlA);
+ const rot=t*.02*(1-p),key=st.key;
+ const glowA=st.step>=1&&key?Math.min(1,st.prog*1.2+(st.step>=2?1:0)):0;
+ const ca=Math.cos(rot),sa=Math.sin(rot);
  for(const g of G){
-  // per-grain staggered progress: older objects move first, like sand flowing along the route
-  const stag=Math.max(0,Math.min(1,(mT*1.6)-((g.y-Y0)/(Y1-Y0))*.6));const e=ease(stag);
-  const ca=Math.cos(rot),sa=Math.sin(rot);const mx=C.x+(g.mx-C.x)*ca-(g.my-C.y)*sa,my=C.y+(g.mx-C.x)*sa+(g.my-C.y)*ca;
-  const sway=Math.sin(t*1.3+g.rnd*20)*(1.2+3*Math.sin(Math.PI*e));
-  const gx=mx+(g.tx-mx)*e+sway*.6,gy=my+(g.ty-my)*e+Math.cos(t+g.rnd2*20)*(.8+6*Math.sin(Math.PI*e));
-  g.x+=(gx-g.x)*.18;g.yy+=(gy-g.yy)*.18;
+  const mx=C.x+(g.mx-C.x)*ca-(g.my-C.y)*sa,my=C.y+(g.mx-C.x)*sa+(g.my-C.y)*ca;
+  let gx,gy;
+  if(going&&p<1){
+   // phase A: swirl into a vortex
+   const qa=ease(clamp(p/.35)),ang=Math.atan2(my-C.y,mx-C.x)+qa*qa*(3.2+2*(1-g.mr/C.R)),rr=Math.hypot(mx-C.x,my-C.y)*(1-.55*qa);
+   const sx=C.x+Math.cos(ang)*rr,sy=C.y+Math.sin(ang)*rr;
+   // phase B: flow along the route, oldest first
+   const qb=ease(clamp((p-.35)/.65*1.6-((g.y-Y0)/(Y1-Y0))*.6));
+   const r0=routePts(),cp=r0[Math.min(4,Math.max(0,[0,1,2,3,4,1,0][g.r]))];
+   gx=(1-qb)*(1-qb)*sx+2*(1-qb)*qb*cp[0]+qb*qb*g.tx;gy=(1-qb)*(1-qb)*sy+2*(1-qb)*qb*cp[1]+qb*qb*g.ty;
+  }else if(p>=1){gx=g.tx+Math.sin(t*1.1+g.rnd*20)*.5;gy=g.ty+Math.cos(t+g.rnd2*20)*.5}
+  else{const e=ease(p);gx=mx+(g.tx-mx)*e+Math.sin(t*1.3+g.rnd*20)*(1+5*Math.sin(Math.PI*e));gy=my+(g.ty-my)*e+Math.cos(t+g.rnd2*20)*(1+5*Math.sin(Math.PI*e))}
+  g.x+=(gx-g.x)*.22;g.yy+=(gy-g.yy)*.22;
   const hit=key&&g.labs.includes(key);
-  let rad=1.7,col=DCOL[g.d],al=.85;
-  if(key&&st.step>=1){if(hit){rad=1.7+3.3*glowA;col=hit?'#5e8c74':col;al=1}else{al=.85-.5*glowA}}
-  cx.globalAlpha=al;cx.fillStyle=col;cx.beginPath();cx.arc(g.x,g.yy,rad,0,Math.PI*2);cx.fill();
-  if(hit&&glowA>.5){cx.globalAlpha=glowA*.9;cx.strokeStyle='#2e2a24';cx.lineWidth=.8;cx.stroke();cx.strokeStyle='#b48454';cx.beginPath();cx.arc(g.x,g.yy,rad+2.5,0,Math.PI*2);cx.stroke()}
+  let rad=1.9,col=DCOL[g.d],al=.9;
+  if(key&&st.step>=1){if(hit){rad=1.9+2.6*glowA;col='#5e8c74';al=1}else{al=.9-.55*glowA}}
+  if(p>=1&&st.focusX>=0&&!hit){const d=Math.abs(g.x-st.focusX);if(d<50){rad*=1+.8*(1-d/50);al=Math.min(1,al+.4*(1-d/50))}}
+  grain(g,g.x,g.yy,rad,col,al);
  }
  cx.globalAlpha=1;
+ // 千佛壁
+ if(st.step===2&&NICHES.length){
+  let best=null,bd=1e9;
+  for(const n of NICHES){n.appear=clamp((p-.7)/.3*1.5-(n.hit?0:.3));
+   const d=Math.abs(n.bx-st.focusX);const fk=st.focusX>=0&&p>=1?clamp(1-d/70):0;n.fk=fk;
+   n.ts=n.base*(n.appear>0?1:0)*(1+(n.hit?2.2:1.6)*fk);n.s+=(n.ts-n.s)*.15;
+   const lift=n.hit?fk*(WALL.y1-WALL.y0)*.05:0;n.x+= ((n.bx)-n.x)*.2;n.yy+=((n.by-lift)-n.yy)*.2;if(!n.x){n.x=n.bx;n.yy=n.by}
+   if(n.hit&&d<bd){bd=d;best=n}}
+  st.focusNiche=bd<70?best:null;
+  NICHES.filter(n=>!n.hit).forEach(n=>drawNiche(n,0));
+  NICHES.filter(n=>n.hit&&n!==st.focusNiche).forEach(n=>drawNiche(n,n.fk));
+  if(st.focusNiche)drawNiche(st.focusNiche,st.focusNiche.fk);
+  drawFocus(clamp((p-.9)*10));
+ }
  drawSand();
  hoverCheck();
  requestAnimationFrame(frame);
@@ -278,20 +395,24 @@ function drawSand(){
 let mouse={x:-1,y:-1};addEventListener('mousemove',e=>{mouse.x=e.clientX;mouse.y=e.clientY});
 const card=document.getElementById('card'),tip=document.getElementById('tip');
 function hoverCheck(){
- if(mouse.x<0||document.elementFromPoint(mouse.x,mouse.y)!==cv){card.style.display=tip.style.display='none';st.hover=null;return}
+ const onCanvas=mouse.x>=0&&document.elementFromPoint(mouse.x,mouse.y)===cv;
+ if(st.step===2&&st.modeT>=1&&onCanvas&&performance.now()-st.lastMouse<2500){st.focusX=clamp(mouse.x,TL.x0,TL.x1)}
+ if(st.focusX>=0)st.focusYear=Y0+(st.focusX-TL.x0)/(TL.x1-TL.x0)*(Y1-Y0);
+ if(!onCanvas||st.big){card.style.display=tip.style.display='none';st.hover=null;return}
+ if(st.step===2&&st.focusNiche&&mouse.y<TL.y0){tip.style.display='none';card.style.display='none';st.hover=null;cv.style.cursor='zoom-in';return}
  let best=null,bd=1e9;
- for(const g of G){const dx=g.x-mouse.x,dy=g.yy-mouse.y,d=dx*dx+dy*dy;const pri=st.key&&g.labs.includes(st.key)?.25:1;if(d*pri<bd){bd=d*pri;best=g}}
- if(!best||bd>140){card.style.display=tip.style.display='none';st.hover=null;cv.style.cursor='';return}
- st.hover=best;cv.style.cursor='pointer';
- const lab=st.key&&labById[best.id]&&labById[best.id].find(r=>r[1]===st.key)||labById[best.id]&&labById[best.id][0];
- const px=Math.min(W-250,mouse.x+16),py=Math.min(H-300,mouse.y+12);
- if(lab){card.style.display='block';tip.style.display='none';card.style.left=px+'px';card.style.top=py+'px';
-  const src=IMG+lab[5];if(document.getElementById('cimg').src!==encodeURI(src))document.getElementById('cimg').src=src;
-  document.getElementById('ctitle').textContent=lab[2];document.getElementById('cmeta').textContent=`${lab[3]} · ${lab[4]} · ${M[lab[1]].n}`}
- else{card.style.display='none';tip.style.display='block';tip.style.left=px+'px';tip.style.top=py+'px';
-  tip.textContent=`${DZH[best.d]} · ${REG[best.r].split(' · ')[0]} · 约 ${best.y<0?'前'+(-best.y):best.y} 年 · Met #${best.id}`}
+ for(const g of G){const dx=g.x-mouse.x,dy=g.yy-mouse.y,d=dx*dx+dy*dy;if(d<bd){bd=d;best=g}}
+ if(!best||bd>100){card.style.display=tip.style.display='none';st.hover=null;cv.style.cursor='';return}
+ st.hover=best;cv.style.cursor='pointer';card.style.display='none';
+ const px=Math.min(W-250,mouse.x+16),py=Math.min(H-60,mouse.y+12);
+ tip.style.display='block';tip.style.left=px+'px';tip.style.top=py+'px';
+ const lab=labById[best.id];tip.textContent=`${DZH[best.d]} · ${{s:'雕塑',p:'绘画',o:'其他'}[best.c]} · ${REG[best.r].split(' · ')[0]} · 约 ${best.y<0?'前'+(-best.y):best.y} 年${lab?' · '+lab[0][2]:''}`;
 }
-cv.addEventListener('click',()=>{if(st.hover)open('https://www.metmuseum.org/art/collection/search/'+st.hover.id,'_blank','noopener')});
+addEventListener('mousemove',()=>{st.lastMouse=performance.now()});
+cv.addEventListener('click',()=>{if(st.step===2&&st.focusNiche&&mouse.y<TL.y0){openBig(st.focusNiche);return}if(st.hover)open('https://www.metmuseum.org/art/collection/search/'+st.hover.id,'_blank','noopener')});
+function openBig(n){st.big=n;$('bimg').src=IMG+n.img;$('btitle').textContent=n.title;$('bmeta').textContent=n.meta;$('bvt').textContent=n.hit?M[st.key].n:'敦煌同期';$('blink').href='https://www.metmuseum.org/art/collection/search/'+n.id;$('big').classList.remove('hidden')}
+function closeBig(){st.big=null;$('big').classList.add('hidden')}
+document.getElementById('big').addEventListener('click',e=>{if(e.target.tagName!=='A')closeBig()});
 
 /* ---------- target hand (line drawing) ---------- */
 const R=Math.PI/180;
@@ -312,13 +433,16 @@ function handSVG(o){const h=hand(o),p=h.pts,f=n=>n.map(v=>v.toFixed(1)).join(','
 
 /* ---------- live hand (MediaPipe) ---------- */
 const hc=document.getElementById('hc'),hx=hc.getContext('2d'),vid=document.getElementById('vid'),statusEl=document.getElementById('status');
-let landmarker=null,lastHands=[],camOK=false,simHold=false,lastSeen=0;
+let landmarker=null,lastHands=[],camOK=false,simHold=false,lastSeen=0,stream=null;
+function stopCam(){if(stream){stream.getTracks().forEach(tr=>tr.stop());stream=null}camOK=false;lastHands=[];vid.srcObject=null;vid.style.display='none';statusEl.textContent='摄像头已关闭';document.querySelectorAll('.camb').forEach(b=>b.textContent='打开摄像头')}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stopCam()});
+addEventListener('pagehide',stopCam);
 async function initCam(){
- if(landmarker||camOK)return;
+ if(camOK)return;
  try{
   statusEl.textContent='正在打开摄像头与手部模型…';
-  const stream=await navigator.mediaDevices.getUserMedia({video:{width:640,height:480,facingMode:'user'}});
-  vid.srcObject=stream;await vid.play();camOK=true;vid.style.display='block';
+  stream=await navigator.mediaDevices.getUserMedia({video:{width:640,height:480,facingMode:'user'}});
+  vid.srcObject=stream;await vid.play();camOK=true;vid.style.display='block';document.querySelectorAll('.camb').forEach(b=>b.textContent='关闭摄像头');if(landmarker){statusEl.textContent='摄像头已就绪';return}
   const {FilesetResolver,HandLandmarker}=await import('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs');
   const fs=await FilesetResolver.forVisionTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm');
   landmarker=await HandLandmarker.createFromOptions(fs,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task',delegate:'GPU'},runningMode:'VIDEO',numHands:2});
@@ -327,7 +451,7 @@ async function initCam(){
 }
 let lastVT=-1;
 function detectLoop(){
- if(landmarker&&vid.readyState>=2&&vid.currentTime!==lastVT){lastVT=vid.currentTime;
+ if(landmarker&&camOK&&vid.readyState>=2&&vid.currentTime!==lastVT){lastVT=vid.currentTime;
   const res=landmarker.detectForVideo(vid,performance.now());
   lastHands=(res.landmarks||[]).map(l=>l.map(p=>({x:1-p.x,y:p.y,z:p.z})));if(lastHands.length)lastSeen=performance.now()}
  requestAnimationFrame(detectLoop);
@@ -365,7 +489,9 @@ function drawLive(){
 
 /* ---------- flow ---------- */
 const $=id=>document.getElementById(id);
-function setSteps(){[...$('steps').children].forEach((li,i)=>li.classList.toggle('on',i===st.step))}
+function setSteps(){[...$('steps').children].forEach((li,i)=>{li.classList.toggle('on',i===st.step);li.classList.toggle('done',i<st.step)})}
+const AN=[['① 问心','写一句心事，或抽一支签'],['② 结印','照着淡墨的手摆好，保持三次呼吸'],['③ 见众','同一个手印，一千多年来的造像']];
+let anT=0;function announce(i){$('an1').textContent=AN[i][0];$('an2').textContent=AN[i][1];$('announce').classList.add('on');clearTimeout(anT);anT=setTimeout(()=>$('announce').classList.remove('on'),2200)}
 function seals(){$('seals').innerHTML=KEYS.map(k=>`<b class="${st.done.includes(k)?'on':''}" title="${M[k].n}">${M[k].k}</b>`).join('')}
 $('chips').innerHTML=KEYS.map(k=>`<button data-k="${k}" title="${M[k].n}">${M[k].k}</button>`).join('');
 $('chips').onclick=e=>{const k=e.target.dataset.k;if(k){st.text='';toMudra(k)}};
@@ -373,22 +499,26 @@ $('go').onclick=()=>{const v=$('q').value.trim();st.text=v;toMudra(KEYS.find(k=>
 $('q').addEventListener('keydown',e=>{if(e.key==='Enter')$('go').click()});
 $('free').onclick=()=>{st.text='';const pool=['abhaya','varada','vitarka'];toMudra(pool[Math.floor(Math.random()*pool.length)])};
 $('back').onclick=()=>toAsk();$('again').onclick=()=>toAsk();
-$('toM').onclick=()=>{st.mode=0};
-function toAsk(){st.step=0;st.key=null;st.prog=0;st.mode=0;st.blow=false;st.sand=[];$('ask').classList.remove('hidden');$('mud').classList.add('hidden');$('see').classList.add('hidden');$('legend').classList.remove('hidden');setSteps()}
+$('toM').onclick=()=>{st.mode=0;closeBig()};
+document.querySelectorAll('.camb').forEach(b=>b.onclick=()=>{if(camOK)stopCam();else initCam()});
+function toAsk(){stopCam();closeBig();NICHES=[];st.focusX=-1;announce(0);st.step=0;st.key=null;st.prog=0;st.mode=0;st.blow=false;st.sand=[];$('ask').classList.remove('hidden');$('mud').classList.add('hidden');$('see').classList.add('hidden');$('legend').classList.remove('hidden');setSteps()}
 function toMudra(k){st.step=1;st.key=k;st.prog=0;st.mode=0;const m=M[k];
  $('mname').textContent=m.n;$('msk').textContent=m.sk;$('mmean').textContent=m.mean;$('mtag').textContent=m.n;
  $('tsvg').innerHTML=m.hands.map(handSVG).join('');
  $('hint').textContent=k==='dhyana'?'双手仰掌放在胸前偏下，两个拇指尖轻轻相触，保持三次呼吸。':'照着淡墨的手摆好，保持三次呼吸。';
  $('ask').classList.add('hidden');$('see').classList.add('hidden');$('mud').classList.remove('hidden');$('legend').classList.add('hidden');
- st.sand=[];st.blow=false;blowText(st.text);setSteps();initCam()}
-function toSee(){st.step=2;st.mode=1;st.blow=true;if(!st.done.includes(st.key))st.done.push(st.key);seals();
- const m=M[st.key],n=labCount[st.key];
+ st.sand=[];st.blow=false;blowText(st.text);setSteps();announce(1);initCam()}
+function toSee(){st.step=2;st.mode=1;st.blow=true;if(!st.done.includes(st.key))st.done.push(st.key);seals();buildNiches(st.key);st.focusX=-1;
+ const m=M[st.key],n=labCount[st.key];announce(2);
  $('stitle').textContent=`${n} 尊造像和你结着同一个${m.n}`;
- $('sdesc').innerHTML=`沙粒按年代（横轴）和地区（纵向）铺开，一共 ${G.length.toLocaleString()} 件 Met 佛教藏品。亮起的 ${n} 件，是标题里写明${m.n}的造像；更多造像也结着这个印，只是还没被标注出来。朱红一点是你。把鼠标移到沙粒上看藏品，点击打开 Met 页面。`;
+ $('sdesc').innerHTML=`<b>手左右移动</b>（或移动鼠标）沿时间轴推过去，靠近的造像会放大；<b>拇指食指一捏</b>（或点击）看大图，<b>张开手掌</b>关掉。下方每粒沙是一件 Met 佛教藏品，共 ${G.length.toLocaleString()} 件。`;
  $('mud').classList.add('hidden');$('see').classList.remove('hidden');setSteps()}
 
 let lastT=performance.now();
 function tick(now){const dt=Math.min(.05,(now-lastT)/1000);lastT=now;
+ if(st.step===2&&st.modeT>=1&&lastHands.length&&performance.now()-st.lastMouse>2500){const h=lastHands[0];const fx=TL.x0+clamp((h[8].x-.15)/.7)*(TL.x1-TL.x0);st.focusX=st.focusX<0?fx:st.focusX+(fx-st.focusX)*.25;
+  const f=feats(h);if(f.pinch&&!st.big&&st.focusNiche){st.pinchT=(st.pinchT||0)+dt;if(st.pinchT>.35)openBig(st.focusNiche)}else st.pinchT=0;
+  if(st.big&&!f.pinch&&f.ext.filter(Boolean).length>=4)closeBig()}
  if(st.step===1){const s=simHold?1:matchScore(st.key,lastHands);$('score').firstElementChild.style.width=(s*100)+'%';
   const ok=s>=.8;st.prog=Math.max(0,Math.min(1,st.prog+(ok?dt/4.5:-dt/3)));
   $('breath').textContent=['','一息','二息','三息'][Math.min(3,Math.ceil(st.prog*3-.001))]||'';
@@ -399,7 +529,7 @@ const sim=$('sim');sim.addEventListener('pointerdown',e=>{e.preventDefault();sim
 addEventListener('keydown',e=>{if(e.code==='Space'&&st.step===1&&document.activeElement.tagName!=='INPUT'){e.preventDefault();simHold=true}});
 addEventListener('keyup',e=>{if(e.code==='Space')simHold=false});
 
-size();seals();setSteps();requestAnimationFrame(frame);requestAnimationFrame(tick);
+size();seals();setSteps();announce(0);requestAnimationFrame(frame);requestAnimationFrame(tick);
 </script>
 </body>
 </html>
