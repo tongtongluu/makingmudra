@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>问心 · 结印 · 见众 — 手印沙坛城</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@400;600&family=Cormorant+Garamond:ital@1&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#ede2cb;--paper2:#e2d3b4;--ink:#2e2a24;--soft:#6b5f4e;--green:#5e8c74;--jade:#9cbca1;--red:#9c543c;--rust:#843c24;--gold:#b48454;--verm:#c8442c}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--paper);color:var(--ink);font:16px/1.7 "Noto Serif SC","Songti SC",serif;overflow:hidden}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;opacity:.32;mix-blend-mode:multiply;z-index:5;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .36 0 0 0 0 .25 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+.hf{font-family:"Ma Shan Zheng",serif;font-weight:400}
+.en{font-family:"Cormorant Garamond",serif;font-style:italic;color:var(--soft)}
+header{position:fixed;left:28px;top:20px;z-index:6;pointer-events:none}
+header h1{margin:0;font-size:clamp(30px,3.4vw,46px);line-height:1}
+header .en{font-size:17px}
+#steps{display:flex;gap:6px;margin-top:10px;padding:0;list-style:none;font-size:13px;color:var(--soft)}
+#steps li{padding:1px 10px;border:1px solid rgba(46,42,36,.3);border-radius:999px;background:rgba(237,226,203,.7)}
+#steps li.on{border-color:var(--red);color:var(--red)}
+.panel{position:fixed;z-index:6;background:rgba(226,211,180,.92);border:1px solid var(--ink);padding:22px 24px;max-width:400px;box-shadow:0 18px 40px -26px #4a3520}
+#ask{right:32px;top:50%;transform:translateY(-50%)}
+#ask .big{font-size:34px;line-height:1.1;margin-bottom:8px}
+input[type=text]{font:inherit;width:100%;min-height:44px;padding:0 12px;border:1px solid var(--ink);background:var(--paper);color:var(--ink);border-radius:2px}
+button{font:inherit;font-size:15px;min-height:42px;padding:0 16px;border:1px solid var(--ink);background:transparent;color:var(--ink);border-radius:2px;cursor:pointer}
+button:hover{background:rgba(94,140,116,.15)}
+button.pri{background:var(--ink);color:var(--paper)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.chips button{font-family:"Ma Shan Zheng",serif;font-size:22px;min-width:52px}
+.cap{font-size:13px;color:var(--soft);line-height:1.55}
+#mud{right:32px;top:50%;transform:translateY(-50%);width:min(420px,40vw);padding:18px}
+#stage{position:relative;width:100%;aspect-ratio:1/1;background:var(--paper);border:1px solid rgba(46,42,36,.35);overflow:hidden}
+#stage svg,#stage canvas{position:absolute;inset:0;width:100%;height:100%}
+#tsvg{opacity:.32}
+#vid{display:none;position:absolute;right:8px;bottom:8px;width:28%;transform:scaleX(-1);filter:sepia(.7) contrast(.9);opacity:.55;border:1px solid var(--ink)}
+.tag{position:absolute;left:10px;top:10px;writing-mode:vertical-rl;letter-spacing:.2em;color:var(--red);border-right:1px solid var(--red);padding-right:6px;font-size:16px}
+#mud .big{font-size:36px;line-height:1}
+#breath{font-family:"Ma Shan Zheng",serif;font-size:30px;color:var(--green);min-height:1.3em}
+#score{height:6px;background:rgba(46,42,36,.12);margin:6px 0 2px}
+#score i{display:block;height:100%;width:0;background:var(--green);transition:width .1s}
+#see{right:28px;top:72px;max-width:440px;padding:14px 18px}
+#see .big{font-size:26px;line-height:1.15}
+#legend{position:fixed;left:28px;bottom:22px;z-index:6;font-size:13px;color:var(--soft);max-width:420px}
+#legend b{color:var(--ink);font-weight:600}
+.sw{display:inline-block;width:9px;height:9px;border-radius:50%;margin:0 3px 0 10px;vertical-align:middle}
+#seals{position:fixed;right:28px;top:22px;z-index:6;display:flex;gap:6px}
+#seals b{font-family:"Ma Shan Zheng",serif;font-weight:400;font-size:18px;padding:2px 7px;border-radius:2px;border:1px dashed var(--soft);color:var(--soft)}
+#seals b.on{background:var(--rust);color:#f3e6cc;border:1px solid var(--rust)}
+#card{position:fixed;z-index:7;width:230px;background:var(--paper);border:1px solid var(--ink);padding:8px;pointer-events:none;display:none;box-shadow:0 14px 30px -18px #4a3520}
+#card img{width:100%;max-height:220px;object-fit:contain;background:var(--paper2);display:block}
+#card b{display:block;font-size:14px;line-height:1.4;margin-top:6px}
+#tip{position:fixed;z-index:7;font-size:12.5px;background:rgba(237,226,203,.95);border:1px solid rgba(46,42,36,.4);padding:2px 8px;pointer-events:none;display:none}
+#status{position:fixed;right:28px;bottom:18px;z-index:6;font-size:12.5px;color:var(--soft)}
+.hidden{display:none!important}
+footer{position:fixed;right:28px;bottom:2px;font-size:11px;color:var(--soft);z-index:6}
+@media(max-width:820px){#ask,#mud{left:12px;right:12px;top:auto;bottom:12px;transform:none;width:auto;max-width:none}#legend{display:none}}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<header><h1 class="hf">问心 · 结印 · 见众</h1><div class="en">a sand mandala of 1,500 Buddhist objects at The Met</div>
+<ul id="steps"><li>问心</li><li>结印</li><li>见众</li></ul></header>
+<div id="seals"></div>
+
+<div id="ask" class="panel">
+  <div class="big hf">今天心里装着什么？</div>
+  <label for="q" class="cap">写一句，或抽一支心事签；也可以不写，直接伸手。只留在这台电脑上，结印后会像沙一样散去。</label>
+  <input type="text" id="q" maxlength="30" placeholder="比如：怕自己做不好">
+  <div class="row"><button class="pri" id="go">交给图卷</button><button id="free">不写，直接伸手</button></div>
+  <div class="cap" style="margin-top:12px">心事签</div>
+  <div class="row chips" id="chips"></div>
+</div>
+
+<div id="mud" class="panel hidden">
+  <div class="big hf" id="mname"></div><div class="en" id="msk"></div>
+  <p class="cap" id="mmean" style="margin:6px 0 10px"></p>
+  <div id="stage"><svg id="tsvg" viewBox="0 0 400 400" preserveAspectRatio="xMidYMid meet"></svg><canvas id="hc" width="600" height="600"></canvas><span class="tag" id="mtag"></span><video id="vid" playsinline muted></video></div>
+  <div id="score"><i></i></div>
+  <div class="row" style="align-items:center;justify-content:space-between;margin-top:6px"><div id="breath"></div><button id="sim" title="没有摄像头时按住，模拟手印达标">按住模拟</button></div>
+  <p class="cap" id="hint">照着淡墨的手摆好，保持三次呼吸。</p>
+  <div class="row" style="margin-top:4px"><button id="back">换一个</button></div>
+</div>
+
+<div id="see" class="panel hidden">
+  <div class="big hf" id="stitle"></div>
+  <p class="cap" id="sdesc" style="margin:8px 0 0"></p>
+  <div class="row"><button class="pri" id="again">再结一个印</button><button id="toM">散回坛城</button></div>
+</div>
+
+<div id="legend"><b>沙坛城读法</b>：每一粒沙是 Met 的一件佛教藏品（共 <span id="nall"></span> 件）。扇区是地区，越靠外年代越晚，金圈分别是公元 500 / 1000 / 1500 / 2000 年。<br>
+<span class="sw" style="background:#5e8c74"></span>佛<span class="sw" style="background:#9cbca1"></span>菩萨<span class="sw" style="background:#9c543c"></span>观音<span class="sw" style="background:#b48454"></span>罗汉弟子<span class="sw" style="background:#843c24"></span>曼荼罗<span class="sw" style="background:#8a7d68"></span>其他</div>
+<div id="card"><img id="cimg" alt=""><b id="ctitle"></b><span class="cap" id="cmeta"></span></div>
+<div id="tip"></div>
+<div id="status"></div>
+<footer>数据：The Met Open Access（CC0），2026-11-26 抓取；手印标注依据藏品标题。这是一件关于造像与手势的作品，不提供心理或医疗建议。</footer>
+
+<script>
+const ENC="8rz,1887,7,0,B,o,1;gzw,1563,4,0,B,o,1;hso,1288,4,0,O,o,1;if8,1800,4,0,O,o,0;ih2,1751,4,0,O,o,1;ily,1800,4,0,O,o,1;imk,1800,4,0,O,o,1;ins,1751,4,0,O,o,1;iqr,1801,5,0,O,o,1;ir5,1701,0,0,O,o,1;j9f,1675,7,0,O,o,1;ju5,1875,4,0,B,o,1;jur,1730,4,0,O,o,1;juw,1825,4,0,O,o,1;kgz,1451,5,0,O,o,1;kk2,1701,7,0,O,o,1;krp,1400,5,0,O,o,1;lex,1863,5,0,O,o,0;lez,1500,5,0,O,o,0;qjf,1740,4,0,O,o,1;rs8,1572,2,0,G,p,1;rsi,1857,2,0,A,p,1;rsl,1450,2,0,A,p,1;rst,1325,3,0,G,p,1;rt2,500,1,0,B,s,1;rta,1150,2,0,G,s,1;rtl,1345,2,0,A,p,1;rtx,1700,2,0,P,p,1;rub,1634,4,0,A,p,1;rud,1100,2,0,P,s,1;ruw,1175,4,0,O,p,1;ruz,1627,4,0,O,p,1;rv4,1657,4,0,O,p,1;rvw,1383,2,0,G,p,1;rvz,1364,4,0,G,p,1;rwf,1870,2,0,B,p,1;s0m,1911,2,0,A,p,0;s4j,1340,3,0,O,p,1;s9t,1785,4,0,O,o,1;spw,1849,4,0,O,o,1;sv5,750,6,0,B,s,1;sv9,700,0,0,B,o,1;sva,900,6,0,P,s,1;syt,350,0,0,B,o,1;t0q,1117,5,0,P,o,1;t0r,1700,5,0,O,s,1;t0u,1331,2,0,M,o,1;t1y,1750,6,0,B,s,1;t2b,1500,5,0,P,s,1;t5p,1400,5,0,B,p,1;t5r,1085,5,0,O,p,1;t5s,1100,5,0,O,p,1;t5u,1150,5,0,O,p,1;t5v,1150,5,0,P,p,1;t5w,1150,5,0,G,p,1;t5z,1350,5,0,G,p,1;t60,1485,5,0,G,p,1;t62,1385,5,0,M,p,1;t63,1550,5,0,M,p,1;t64,1385,5,0,P,p,1;t67,1717,5,0,O,p,1;t68,1717,5,0,G,p,1;t6a,1400,5,0,O,p,1;t6c,1525,0,0,O,p,1;t6d,1067,5,0,B,p,1;t6e,1550,5,0,M,p,1;t6g,1550,5,0,O,p,1;t6h,1585,5,0,O,p,1;t6j,1785,5,0,O,p,1;t6l,1850,5,0,B,p,1;t6m,1850,5,0,B,p,1;t6n,1850,5,0,B,p,1;t6o,1850,5,0,B,p,1;t6p,1850,5,0,B,p,1;t6q,1850,5,0,B,p,1;t6r,1785,5,0,O,p,1;t6y,1750,5,0,O,p,1;t79,1450,0,0,O,p,1;tal,1150,5,0,O,p,1;tam,1250,5,0,P,p,1;taq,1101,5,0,A,p,1;tar,1350,5,0,O,p,1;tav,1000,5,0,O,p,1;taw,1090,0,1,B,p,1;taz,1150,0,0,P,p,1;tb0,1150,5,0,O,p,1;tb3,1479,2,0,G,p,1;tb9,1785,0,0,O,p,1;tbq,1125,5,0,A,p,1;tbs,1150,0,0,P,p,1;tc5,1100,5,0,M,p,1;tcy,151,5,0,G,p,1;td0,1600,5,0,B,p,1;td1,1650,5,0,A,p,1;td2,1850,5,0,B,p,1;td3,1850,5,0,B,p,1;tda,1950,5,0,O,p,0;tdb,1750,6,0,O,p,1;tdd,1700,6,0,B,p,1;tdf,1700,6,0,B,p,1;tdi,1850,6,0,B,p,1;tdj,1858,6,0,B,p,1;tdk,1650,5,0,M,p,1;tdl,413,0,0,B,s,1;tek,400,0,0,P,s,1;tel,700,1,0,P,s,1;ten,16,0,0,O,s,1;tet,126,0,0,B,s,1;teu,150,0,5,P,s,1;tev,350,0,0,B,s,1;tey,1035,0,0,G,s,1;tez,1050,0,5,B,s,1;tf0,1050,0,0,M,s,1;tf4,850,0,0,B,s,1;tf5,900,0,0,B,s,1;tf9,792,0,0,O,s,1;tfe,950,0,0,O,s,1;tfx,700,6,0,B,s,1;tg0,650,6,0,B,s,1;tg4,700,6,0,B,s,1;tg5,700,6,0,B,s,1;tg6,750,6,0,B,s,1;tg7,850,6,0,P,s,1;tg8,850,6,0,B,s,1;tg9,750,6,0,B,s,1;tgb,800,6,0,O,s,1;tgc,750,6,0,B,s,1;tgd,750,6,0,P,s,1;tgh,675,6,0,G,s,1;tgw,850,2,0,O,s,1;th2,483,0,1,B,s,1;th5,500,0,0,B,s,1;th8,550,0,0,P,s,1;thb,200,0,0,O,s,1;thc,350,0,0,O,s,1;thd,200,0,0,B,s,1;thh,200,0,0,O,s,1;thi,300,0,0,P,s,1;thk,1550,5,0,O,s,1;thp,50,0,0,O,o,1;thq,500,0,0,O,s,1;thr,500,0,0,O,s,1;ths,500,0,0,B,s,1;tht,300,0,0,P,s,1;thw,500,1,0,B,s,1;thx,450,1,0,P,s,1;thy,350,0,3,B,s,1;ti0,400,1,0,B,s,1;ti1,200,0,0,P,s,1;ti3,150,0,0,B,s,1;ti5,273,0,0,B,s,1;ti6,284,0,0,B,s,1;ti7,225,0,0,B,s,1;ti8,250,0,0,O,s,1;tid,950,0,0,B,s,1;tiq,1000,5,0,B,s,1;tir,950,0,0,P,s,1;tis,1000,0,1,P,s,1;tit,725,6,0,P,s,1;tiu,800,6,0,B,s,1;tiz,850,6,0,B,s,1;tj0,850,6,0,B,s,0;tj2,850,6,0,P,s,1;tj4,850,6,5,B,s,1;tj7,850,6,0,P,s,1;tj8,892,6,0,P,s,1;tja,900,6,0,B,s,1;tje,900,6,0,P,s,1;tjf,950,6,0,P,s,1;tjh,975,6,0,B,s,1;tji,975,6,0,B,s,1;tjl,1200,6,0,B,s,1;tjo,900,6,0,B,s,1;tjq,700,6,0,P,s,1;tk1,1150,6,0,B,s,1;tk2,1185,6,0,G,s,0;tk3,800,5,0,O,s,1;tk7,1600,6,0,B,s,0;tkc,1100,6,0,B,s,1;tkd,1150,0,0,B,s,1;tke,1267,6,0,B,s,1;tkf,1225,6,0,A,s,1;tkg,1300,6,0,B,s,1;tki,1400,5,0,G,s,1;tkn,1000,5,0,G,s,1;tko,1050,5,0,P,s,1;tkp,950,5,0,G,s,1;tkq,950,5,0,P,s,1;tkr,1100,5,0,P,s,1;tks,1650,5,0,G,s,1;tku,1167,5,0,P,s,1;tkv,1100,5,0,G,s,1;tkz,1400,5,0,O,s,1;tl0,1400,5,0,B,s,1;tl2,1550,5,0,O,s,1;tl4,1400,5,0,M,p,1;tl8,1450,5,0,P,p,1;tli,800,5,5,G,s,1;tlk,1150,5,0,P,s,1;tll,1400,5,0,G,o,1;tlo,0,0,0,O,s,1;tlu,50,0,0,B,s,1;tlw,250,0,0,P,s,1;tly,400,1,0,P,s,1;tmo,800,0,0,B,s,0;tmq,750,0,0,B,s,1;tmz,1000,0,0,B,s,1;tn0,700,0,0,P,s,1;tn1,700,0,0,P,s,1;tn2,700,0,0,P,s,1;tnb,1350,5,0,G,o,1;tnl,1300,5,0,P,s,1;tnr,1600,5,0,B,s,1;tnt,1550,5,0,G,s,1;to0,1650,5,0,G,s,1;to3,1200,6,0,B,s,1;to4,250,0,0,B,s,1;to7,1200,6,0,P,s,1;to9,1600,6,0,B,s,1;toq,275,0,0,P,s,1;tor,800,5,0,O,s,1;tou,1150,5,0,O,s,1;tov,750,6,0,O,s,1;tow,650,6,0,P,s,1;tp1,1650,6,0,B,s,1;tpd,1100,5,0,B,s,1;tpl,250,0,0,B,s,1;tpm,100,0,0,B,s,1;tpp,150,0,0,O,s,1;tq1,500,0,0,P,s,1;tq3,750,6,0,B,s,1;tq4,1050,0,0,P,s,1;tq8,1200,6,0,B,s,1;tqd,450,0,0,B,s,1;tql,500,0,5,B,s,1;tqo,450,0,0,P,s,1;tqu,1170,6,0,G,s,1;tqv,1700,0,0,O,s,1;tqw,1700,0,0,O,s,1;tr0,375,0,0,P,s,1;tr3,667,0,0,P,s,1;tri,1025,0,3,O,s,1;trn,750,0,0,B,s,1;tro,750,0,0,B,o,1;trp,1000,5,0,B,s,1;trq,1350,5,0,P,s,1;ts8,1350,5,0,A,s,1;tsb,867,6,0,P,s,1;tsc,750,6,0,P,s,1;tsf,1185,6,0,G,s,1;tsn,950,0,0,B,s,1;tt6,262,0,0,P,s,1;ttc,700,0,3,P,s,1;tti,1100,5,0,B,s,1;ttj,825,6,0,B,s,1;ttk,450,0,0,P,s,1;ttl,250,1,0,O,s,1;ttn,550,0,0,B,s,1;tur,250,0,0,P,s,0;tv3,550,0,0,P,s,1;tvs,50,0,0,B,s,1;tvu,200,0,0,P,s,1;tvv,450,0,0,B,s,1;tw4,149,0,0,B,s,1;tw8,650,0,0,P,s,1;tx1,1950,0,0,B,s,1;tx4,350,0,0,B,s,1;tx5,350,0,0,B,s,1;tx7,350,0,0,B,s,1;tx8,350,0,0,P,s,1;txa,500,0,0,P,s,1;txb,350,0,0,G,s,1;txf,250,0,0,P,s,1;txg,250,0,0,P,s,1;txj,200,0,0,B,s,1;txo,200,0,0,B,s,1;txz,350,0,0,B,s,1;ty2,350,0,0,B,s,1;tyc,300,0,0,B,s,1;tye,1700,2,0,A,p,1;tyg,1850,5,0,P,p,1;tyj,1650,5,0,B,s,1;tyk,1650,5,0,B,s,1;tym,1650,5,0,B,s,1;tyn,748,5,0,B,s,1;typ,350,0,0,B,s,1;tyq,1800,5,0,B,o,1;tyr,1650,5,0,P,s,1;tys,758,5,0,B,s,1;tyv,1650,5,0,P,s,1;tz0,750,5,0,O,s,1;tz4,1650,5,0,G,s,1;tz5,750,5,0,O,s,1;tz7,750,5,0,O,s,1;tz9,750,5,0,O,s,1;tzd,1050,5,0,P,s,1;tzf,1550,1,0,P,s,1;tzt,1525,6,0,B,s,1;tzu,1525,6,0,B,s,1;tzv,1525,6,0,B,s,1;tzw,1850,6,0,B,s,1;tzx,1850,6,0,B,s,1;tzy,900,6,0,B,s,1;tzz,850,6,0,B,s,1;u00,900,6,0,B,s,1;u02,975,6,0,B,s,1;u03,1750,6,0,B,s,1;u04,1625,6,0,B,s,1;u05,1850,6,0,B,s,1;u06,1750,6,0,B,s,1;u08,1250,6,0,B,s,1;u09,12,6,0,P,s,1;u0a,950,6,0,B,s,1;u0h,1950,6,0,B,s,1;u0i,1950,6,0,B,s,1;u0m,1950,6,0,B,s,0;u0q,1825,6,0,B,s,1;u0r,1950,6,0,B,s,1;u10,850,6,0,B,s,1;u11,1950,0,0,B,s,0;u12,1950,0,0,B,s,1;u13,1950,0,0,P,s,1;u14,1700,6,0,B,s,1;u16,150,0,0,P,s,1;u17,1717,5,0,G,s,1;u1c,885,0,5,B,s,1;u1d,950,0,0,P,s,1;u1f,1017,0,0,B,s,1;u1g,800,0,0,B,s,1;u1h,850,0,0,P,s,1;u1i,1150,0,0,P,s,1;u1l,1150,0,0,G,s,1;u1m,1050,0,0,B,s,1;u1n,1150,0,0,P,s,1;u1o,767,0,0,B,s,1;u1p,775,0,0,P,s,1;u1w,700,6,0,B,s,1;u1x,713,6,0,P,s,1;u1y,763,6,0,G,s,1;u1z,750,6,5,B,s,1;u20,767,6,0,G,s,1;u21,750,6,0,G,s,1;u22,800,6,0,B,s,1;u23,700,6,0,B,s,1;u24,850,6,0,B,s,1;u25,800,6,0,B,s,1;u26,700,6,0,G,s,1;u27,950,6,0,G,s,1;u28,900,6,0,G,s,1;u29,1150,6,0,B,s,0;u2d,600,0,1,B,s,1;u2e,750,0,0,P,s,1;u2i,250,0,0,O,s,1;u2k,685,0,0,B,s,1;u2l,685,0,0,B,s,1;u2m,710,0,0,G,s,1;u2n,450,0,0,B,s,1;u2p,600,0,0,B,s,1;u2q,850,0,3,B,s,1;u2r,950,0,0,B,s,0;u2s,650,0,0,P,s,1;u2t,750,0,0,P,s,1;u2u,850,0,0,P,s,1;u2v,850,0,0,G,s,1;u2y,867,0,0,B,s,1;u2z,750,0,5,B,s,1;u30,800,0,0,P,s,1;u31,600,0,0,P,s,1;u32,850,0,0,B,s,1;u36,775,6,0,G,s,1;u37,850,6,0,P,s,1;u38,750,6,0,P,s,1;u39,850,6,0,B,s,1;u3a,850,6,0,B,s,1;u3b,850,6,0,B,s,1;u3d,850,6,0,P,s,1;u3t,825,6,0,B,s,1;u3u,850,6,0,B,s,1;u3v,850,6,0,B,s,1;u3w,885,6,0,B,s,1;u3x,850,6,0,B,s,1;u3y,850,6,0,B,s,1;u3z,850,6,0,B,s,1;u40,925,6,0,B,s,1;u41,850,6,0,P,s,1;u42,850,6,0,G,s,1;u43,850,6,0,P,s,1;u44,792,6,0,P,s,1;u45,850,6,0,P,s,0;u46,850,6,3,P,s,1;u47,850,6,0,P,s,1;u48,850,6,0,P,s,1;u49,850,6,0,P,s,1;u4a,935,0,0,P,s,1;u4b,900,6,0,P,s,1;u4c,892,6,0,G,s,1;u4d,850,6,0,P,s,1;u4e,850,6,0,O,s,1;u4f,850,0,0,P,s,1;u4g,850,6,0,P,s,0;u4h,850,6,0,P,s,1;u4i,850,6,0,P,s,0;u4l,988,6,0,O,s,1;u4m,1013,6,0,O,s,1;u4n,1013,6,0,O,s,1;u4o,1013,6,0,O,s,1;u4p,1013,6,0,O,s,1;u4q,963,6,0,M,s,1;u4u,1013,6,0,O,s,1;u4v,913,6,0,P,s,1;u4w,950,6,0,P,s,1;u4x,1150,6,0,P,s,1;u5w,692,6,0,P,s,1;u5x,700,6,0,P,s,1;u5y,750,6,0,G,s,1;u5z,900,6,0,P,s,1;u64,1150,6,0,B,s,1;u65,1150,6,0,B,s,1;u66,1225,6,0,B,s,1;u69,1150,6,0,B,s,1;u6a,1183,6,0,B,s,1;u6b,1225,6,0,B,s,1;u6c,850,6,0,B,s,0;u6d,1150,6,0,B,s,1;u6e,1400,6,0,B,s,1;u6g,1535,6,0,B,s,1;u6h,1400,6,0,B,s,1;u6j,1200,6,0,B,s,1;u6k,1100,6,0,B,s,1;u6l,950,5,0,O,s,1;u6n,800,6,0,G,s,1;u6q,900,6,0,P,s,1;u6t,950,0,0,B,s,1;u6w,600,0,0,P,s,1;u6x,850,0,0,P,s,1;u6y,1150,0,0,G,s,1;u73,1250,5,0,G,s,1;u76,1700,5,0,P,s,1;u77,1700,5,0,G,s,1;u79,1450,5,0,B,s,1;u7a,610,0,0,B,s,1;u7g,1450,6,0,B,s,1;u7h,1550,6,0,B,s,1;u7i,800,6,0,P,s,1;u7j,1000,6,0,P,s,1;u7k,1000,6,0,P,s,1;u7n,1200,6,0,B,s,0;u7q,1050,6,0,B,s,1;u7v,500,0,0,O,o,1;u7w,550,0,0,B,s,1;u7x,586,0,0,B,s,1;u7z,750,6,0,P,s,1;u83,850,0,0,B,s,1;u85,850,0,0,G,s,1;u86,1150,0,0,B,s,1;u87,1450,6,0,B,s,1;u89,1050,5,0,O,s,1;u8c,750,6,0,B,s,1;u8d,1700,5,0,O,s,1;u8i,700,6,0,B,s,1;u8j,1150,6,0,B,s,0;u8k,1200,6,0,B,s,1;u8l,1000,0,0,B,s,1;u8m,1200,6,0,B,s,0;u8n,750,6,0,G,s,1;u8o,850,0,0,B,s,1;u8s,750,6,0,P,s,1;u8t,950,0,1,B,s,1;u8v,767,6,5,B,s,1;u8w,1250,6,0,O,s,1;u8x,1200,6,0,G,s,1;u8y,1150,0,0,P,s,1;u98,1700,5,0,A,s,1;u99,1800,5,0,O,s,1;u9a,983,0,0,B,s,1;u9b,650,6,0,B,s,1;u9d,700,0,0,B,s,1;u9i,750,0,0,G,s,1;u9m,900,0,0,O,s,1;u9t,800,6,0,B,s,1;u9v,1000,6,0,G,s,1;u9w,1000,6,0,G,s,1;u9x,1000,6,0,G,s,1;u9y,1000,6,0,G,s,1;u9z,1000,6,0,G,s,1;uab,1150,0,0,O,s,1;uaq,1600,5,0,P,s,1;uar,1725,5,0,P,s,1;uau,1766,5,0,G,s,1;uay,850,6,0,B,s,1;ub1,750,6,0,P,s,1;ub2,750,6,0,B,s,1;ub3,750,6,0,P,s,1;ub4,750,6,0,B,s,1;ub6,750,6,0,B,s,1;ub8,750,6,0,B,s,1;uba,750,6,0,B,s,1;ubb,750,6,0,B,s,1;ubd,750,6,0,G,s,1;ubi,750,6,0,B,s,1;ubj,750,6,0,B,s,1;ubk,750,6,0,B,s,1;ubl,750,6,0,B,s,1;ubm,750,6,0,G,s,1;ubr,750,6,0,G,s,1;ubu,1450,6,0,B,s,1;ubw,1450,6,0,B,s,1;uby,1350,6,0,B,s,1;ubz,950,6,0,G,s,1;uc0,950,6,0,B,s,0;uc5,1588,0,0,O,s,1;uc6,1650,5,0,P,s,1;uc7,1850,6,0,B,s,0;ucp,750,6,0,P,o,1;ucr,700,0,0,B,s,1;ucs,850,0,0,B,o,1;ucu,750,0,0,P,s,1;ucv,650,0,0,P,s,1;ucx,9,0,0,B,s,1;ucy,650,0,0,G,o,1;ud3,950,5,0,G,s,1;ud5,950,5,0,P,o,1;ud9,1050,5,0,O,s,1;uda,1150,5,0,B,s,1;udw,1400,6,0,O,o,1;uea,1350,5,0,P,s,1;uec,800,5,0,G,s,1;uee,1450,5,0,O,s,1;ueh,1700,5,0,P,s,1;uf0,1150,5,0,P,s,1;uf1,1250,5,0,O,o,1;uf7,1400,5,0,O,o,1;ug7,1800,5,0,M,o,1;ug8,1750,5,0,O,o,1;ugj,1750,5,0,O,o,1;ugq,1317,4,0,M,p,1;ugu,1300,5,0,B,p,1;ugx,1000,0,3,B,s,1;ugz,800,6,0,B,o,1;uiq,1850,2,0,A,p,1;uit,1666,2,0,O,p,1;uji,584,2,0,O,o,1;uk0,1100,0,0,O,s,1;uk7,1199,0,0,B,s,1;uka,883,6,0,B,s,0;ukg,1800,2,0,A,o,1;ukw,1800,2,0,A,o,1;uky,1250,2,0,P,s,1;ukz,1250,2,0,P,s,1;ul0,1250,2,0,P,s,1;ul4,717,2,0,P,s,1;ulx,1317,4,0,M,p,1;unu,1334,2,0,M,o,1;uny,1417,2,0,P,o,1;uoc,680,2,0,B,s,1;uod,550,2,0,P,s,1;uoj,1250,6,0,B,o,1;uos,1200,6,0,O,o,1;uot,1200,6,4,O,o,1;uoz,1750,5,0,O,o,1;up0,1750,5,0,O,o,1;up6,750,6,0,B,s,1;up7,350,1,0,B,s,0;upq,1283,5,0,O,p,1;ur4,1701,2,0,G,o,1;urt,1325,3,0,B,p,1;uru,1250,3,0,B,p,1;urv,1325,3,0,O,p,1;ury,750,3,0,B,s,1;usf,350,1,0,P,s,1;usg,600,1,0,B,s,1;ush,600,1,0,P,s,1;usi,500,1,0,B,p,1;usp,1700,2,0,O,p,1;ut9,1143,4,0,M,p,1;utk,600,1,0,B,s,1;utl,600,1,0,B,s,1;utm,600,1,0,B,s,1;utr,350,1,0,B,s,1;uug,600,1,0,B,s,1;uuk,600,1,0,B,s,1;uul,600,1,0,B,s,1;uup,600,1,0,B,s,1;uuq,600,1,0,B,s,0;uuw,1117,1,0,O,s,1;uuz,600,1,0,B,p,1;uvd,1692,4,0,A,s,1;uwc,1117,1,0,P,s,1;uwe,350,1,0,B,s,1;uwf,350,1,0,B,s,1;uwg,1117,1,0,P,s,1;uwi,600,1,0,B,s,1;uwn,1150,2,0,O,p,1;uxg,1683,2,0,O,o,1;uyx,1250,4,0,P,p,1;v2y,1240,2,0,B,p,1;v46,650,1,0,B,p,1;v47,650,1,0,O,p,1;v4d,607,2,0,B,p,0;v4f,750,1,6,P,p,1;v4p,1110,2,0,P,p,1;v50,1650,4,0,G,p,1;v60,1822,2,0,A,o,0;v62,1822,2,0,A,o,0;v63,1822,2,0,A,o,0;v64,1822,2,0,A,o,0;v65,1822,2,0,A,o,0;v66,1822,2,0,A,o,0;v67,1822,2,0,A,o,0;v68,1822,2,0,A,o,0;v69,1822,2,0,A,o,0;v6a,1822,2,0,A,o,0;v6b,1822,2,0,A,o,0;v6c,1822,2,0,A,o,0;v6e,538,2,0,O,s,1;v6f,538,2,0,P,s,1;v7b,1300,2,0,B,p,1;v7i,1295,2,0,A,p,1;v7k,1285,2,0,B,p,1;v7l,1600,4,0,B,p,1;v7o,1450,3,0,G,p,1;v9d,1308,2,0,O,p,1;v9n,533,2,0,P,s,1;vbq,150,0,0,B,s,1;vew,1766,2,0,O,o,1;vgd,1425,2,0,M,o,1;vz1,1766,2,0,O,o,1;vzx,1672,2,0,G,s,1;vzy,1620,2,0,G,p,1;w00,1593,2,0,G,p,1;w01,1450,5,0,A,p,1;w03,1583,2,0,G,p,1;w0r,1955,2,0,B,p,0;w0u,1917,2,0,B,p,0;w0v,1917,2,0,B,p,0;wax,1766,2,0,O,o,1;wbj,1800,2,0,G,o,1;wcl,1750,2,0,O,o,1;wct,1550,2,0,G,o,1;wd7,1506,2,0,G,o,1;wdn,763,2,0,G,o,1;wdr,1110,2,0,G,o,1;weg,1750,2,0,P,o,1;wek,1750,2,0,A,o,1;wey,1750,2,0,A,o,1;wf0,1419,2,0,O,o,1;whn,1946,2,0,O,p,0;why,1600,2,0,A,s,1;wis,1783,2,0,A,o,1;wiv,1750,2,0,A,o,1;wj6,524,2,0,P,s,1;wj7,617,2,0,B,s,1;wjw,1750,2,0,A,o,1;wmu,1695,2,0,G,o,1;ws1,1334,2,0,P,o,1;ws8,1300,2,0,P,o,1;wsc,1334,2,0,G,o,1;wtt,1700,2,0,A,o,1;wuy,1000,4,0,B,s,1;wv0,1050,4,0,P,s,1;wv1,1275,4,4,P,s,1;wv3,1620,4,0,G,s,1;wwh,767,6,0,G,s,1;wy3,800,2,0,A,s,1;wy4,564,2,0,P,s,1;wy6,575,2,0,P,s,1;wy7,600,2,0,G,s,1;wy8,570,2,0,B,s,1;wy9,568,2,0,B,s,1;wya,517,2,0,P,s,1;wyb,523,2,0,B,s,1;wyc,517,2,0,P,s,1;wyd,550,2,0,B,s,1;wye,528,2,0,O,s,1;wyf,475,2,0,P,s,1;wyg,485,2,0,P,s,1;wyh,517,2,0,G,s,1;wyi,485,2,0,P,s,1;wyj,570,2,0,P,s,1;wyk,1319,2,0,B,p,1;wyl,585,2,0,G,s,1;wym,555,2,0,G,s,1;wyn,495,2,0,B,s,1;wyo,1135,2,0,A,s,1;wyq,1000,2,0,A,s,1;wyr,750,2,0,A,s,1;wys,1050,2,0,P,s,1;wyt,1000,2,0,G,s,1;wyu,1030,2,0,P,s,1;wyv,1385,2,0,G,s,1;wyw,1900,2,0,G,s,1;wyx,1000,2,0,P,s,1;wyy,1600,2,0,P,s,1;wyz,1050,2,0,G,s,1;wz0,1550,2,0,O,s,1;wz1,486,2,0,P,s,1;xct,1850,2,0,B,o,1;xcu,1800,2,0,B,o,1;xcy,1766,2,0,B,o,1;xem,1778,2,0,B,o,1;xsy,1800,2,0,P,o,1;xtb,1750,2,0,B,o,1;y01,1750,2,0,B,o,1;y0k,1950,2,0,B,s,1;y10,1700,2,0,G,p,1;y15,1800,2,0,B,o,1;y18,1805,2,0,B,o,1;y1t,1750,2,0,B,o,1;y2b,1750,2,0,B,o,1;y47,1750,2,0,A,o,1;y5k,1778,2,0,B,o,1;y5s,750,2,0,P,o,1;y66,1363,4,0,A,p,1;yca,1181,2,0,O,p,1;ycb,1181,2,0,O,p,1;ycc,1181,2,0,O,p,1;ycd,1181,2,0,O,p,1;yce,1181,2,0,O,p,1;yeo,1600,2,0,A,p,1;yey,1668,4,0,P,p,1;yf9,1600,2,0,A,s,1;yhq,1358,2,0,O,p,1;yil,291,2,0,O,o,1;yka,600,1,0,A,p,1;yke,675,2,0,G,s,1;ykf,1000,2,0,A,s,1;yli,1150,4,0,B,s,1;ylj,1150,4,0,O,s,1;ylk,1150,4,0,O,s,1;yll,1317,4,0,B,p,1;ylm,1150,4,0,O,s,1;yln,1250,4,0,G,p,1;ylo,1150,4,0,O,o,1;ylp,1083,4,0,M,p,1;ylt,1257,4,0,O,p,1;ylv,1143,4,0,O,p,1;ylw,1315,4,0,O,p,1;ymo,1750,4,0,A,o,0;ymt,1250,4,0,M,p,1;ymu,1750,4,0,M,p,1;ymv,1175,4,0,O,p,1;ymy,1250,4,0,B,s,1;ymz,1201,4,4,P,s,1;yn0,1757,4,0,A,o,1;yn1,1367,4,0,G,s,1;yn6,1450,4,0,O,s,1;ynj,1143,4,0,O,p,1;yov,1250,4,0,G,o,1;yp1,1200,6,0,O,o,1;ypj,1380,4,0,M,p,1;ypk,1317,4,0,G,p,1;yqx,1506,2,0,P,s,1;yvl,1300,4,0,B,p,1;yvs,1450,4,0,B,p,1;yvt,1417,4,0,B,p,1;yvu,1417,4,0,B,p,1;yvv,1417,4,0,B,p,1;yvw,1417,4,0,B,p,1;yvx,1417,4,0,B,p,1;yw6,1783,4,0,A,p,1;ywk,1250,4,0,P,p,1;yws,1416,4,0,G,p,1;ywt,1436,4,0,O,p,1;ywx,1380,4,0,P,p,1;yzc,1168,4,0,O,p,1;yzd,1850,4,0,O,o,1;z09,1250,4,0,B,p,1;z0a,1317,4,0,O,p,1;z0b,1317,4,0,O,p,1;z0i,1666,4,0,A,p,1;z1l,1450,4,0,B,p,1;z2h,450,0,1,B,s,1;z45,1250,4,0,B,o,1;z4i,1150,4,0,G,o,1;z4j,1093,4,0,O,p,1;z4k,1250,4,0,G,p,1;z4l,1364,4,0,O,p,1;z66,1850,4,0,A,o,1;z6f,1364,4,0,O,p,1;z6g,1487,4,0,B,p,1;z6h,1707,4,0,B,p,1;z6i,1742,4,0,M,p,1;z6j,1554,4,0,G,p,1;z6k,1363,4,0,O,p,1;z6l,1350,4,0,O,p,1;z6m,1317,4,0,P,p,1;z6n,1317,4,0,P,p,1;z6p,1364,4,0,P,p,1;z6r,1450,4,0,O,p,1;z72,1093,4,0,O,p,1;z76,1150,4,0,M,p,1;z77,1143,4,0,P,p,1;z78,1143,4,0,O,p,1;z79,1143,4,0,O,p,1;z7a,1164,4,0,O,p,1;z7c,1143,4,0,O,p,1;z7d,1364,4,0,A,p,1;z7e,1380,4,0,A,p,1;z7j,1650,4,0,M,p,1;z7l,1385,4,0,O,p,1;za1,1675,4,0,O,p,1;zad,1683,4,0,O,p,1;zde,1750,2,0,G,o,1;zlt,1550,2,0,P,o,1;zqa,1850,2,0,A,o,1;100t,1850,2,0,G,o,1;102x,1750,2,0,G,o,1;10l1,1725,4,0,P,o,1;10x5,1850,2,0,G,o,1;10x8,1750,2,0,G,o,1;10yn,1750,2,0,G,o,1;10yr,1711,2,0,G,o,1;11cw,762,2,0,P,o,1;11jl,1850,2,0,G,o,1;11k1,1550,2,0,O,o,1;11m5,1750,2,0,O,o,1;11mn,1692,2,0,O,o,1;11oc,763,2,0,A,o,1;11on,1550,2,0,G,o,1;11pu,1851,4,0,B,p,1;11ro,1591,2,0,A,p,1;11vs,1657,4,0,O,p,1;11w3,1233,4,0,G,s,1;11w4,1233,4,0,P,s,1;11w5,1693,4,0,G,s,1;11w6,1809,4,0,G,s,1;11w7,1250,4,0,O,s,1;11w8,1350,4,4,P,s,1;11wf,1700,4,0,O,s,1;11wj,650,4,0,B,s,0;11wk,1400,4,0,B,s,1;11xu,1667,2,0,A,p,1;1209,1150,4,0,G,s,1;120a,950,4,0,O,s,1;127n,1500,2,0,B,s,1;128v,1100,2,0,G,s,1;128w,1050,2,0,P,s,1;128y,900,1,0,P,p,1;128z,600,1,0,O,p,1;1290,600,1,0,P,p,1;1291,600,1,0,P,p,1;1292,600,1,0,A,p,1;129g,750,2,0,O,s,1;12aq,500,1,0,O,o,1;12b6,1931,2,0,O,p,0;12bj,1945,2,0,O,p,0;12cu,875,6,0,B,o,1;12cw,1000,6,0,B,o,1;12fg,1947,2,0,O,p,0;12fk,800,6,0,P,s,1;12fl,150,0,0,B,s,1;12fq,1100,0,0,O,o,1;12fr,1100,0,0,O,o,1;12fs,1100,0,0,O,o,1;12fu,1974,0,0,B,s,1;12fv,750,2,0,B,s,0;12ht,1700,3,0,O,s,1;12tx,950,3,0,O,s,1;12uw,1346,3,0,G,p,1;12vx,1250,3,0,O,o,1;12wf,875,6,5,O,o,1;12y5,763,2,0,B,o,1;130l,1750,2,0,G,o,1;130m,763,2,0,O,o,1;1373,1350,5,0,P,s,1;13bi,1750,2,0,P,o,1;13he,650,6,0,G,s,1;13hh,1850,2,0,B,o,1;13im,1850,2,0,B,o,1;13j7,1750,2,0,G,o,1;13j8,1750,2,0,G,o,1;13kh,1800,2,0,A,o,1;13l4,750,3,0,B,s,1;13of,1617,2,0,A,p,1;13ok,1778,2,0,A,p,1;13r3,1778,2,0,A,p,1;13r8,1600,2,0,A,p,1;13s3,650,2,0,B,p,1;13s4,797,2,0,O,p,1;13sa,1506,2,0,A,p,1;13si,1110,2,0,G,p,1;13sq,1506,2,0,A,p,0;13v5,768,2,0,A,p,0;13vh,600,1,0,P,p,1;13xj,1518,2,0,A,p,1;13yu,1778,2,0,B,p,1;1473,1068,3,0,B,s,1;14nx,1350,4,0,O,s,1;14o1,1800,3,0,P,p,1;14oh,1240,2,0,G,o,1;14wi,1650,4,0,O,p,1;150m,675,4,0,B,s,1;150q,950,4,0,O,s,1;150r,1107,4,0,M,p,1;150s,1143,4,0,M,p,1;150v,1050,4,0,O,s,1;1513,1200,4,4,P,s,1;1514,1250,4,0,O,s,1;1516,1250,4,0,O,p,1;1517,1350,4,0,P,p,1;151b,1350,4,0,O,o,1;151e,1317,4,0,M,p,1;151f,1350,4,0,M,p,1;151m,1283,4,0,O,p,1;151t,950,2,0,O,s,1;151x,1364,4,0,P,p,1;157y,1750,4,0,O,p,1;158e,1833,4,0,O,o,1;158n,1735,4,0,O,p,1;1597,542,2,0,P,s,1;159e,528,2,0,P,s,1;15ah,1506,2,0,A,p,1;15ai,1506,2,0,A,p,1;15aq,807,2,0,B,p,0;15ar,1921,2,0,B,p,0;15dr,1716,4,0,O,o,1;15ek,1268,4,0,O,p,1;15io,460,2,0,P,s,1;15jw,763,2,0,O,o,1;15lv,370,2,0,P,o,1;15lw,1503,2,0,A,o,1;15lx,1503,2,0,A,o,1;15ly,1503,2,0,A,o,1;15lz,1503,2,0,A,o,1;15m0,1503,2,0,A,o,1;15m1,1503,2,0,A,o,1;15ps,1808,4,0,O,o,1;15q8,717,2,0,B,s,1;15q9,950,2,0,P,s,1;15qa,700,2,0,G,s,1;15qb,934,2,0,G,s,1;15tj,1363,4,0,O,p,1;15tr,750,2,0,G,s,1;15ts,583,2,0,G,s,1;15tt,500,1,0,B,p,1;15tu,600,1,0,B,p,1;15tv,600,1,0,P,p,1;15tw,600,1,0,B,p,1;15ut,1550,2,0,G,s,1;15yl,1700,2,0,A,s,1;164w,1887,4,0,G,p,1;166u,1417,5,0,O,p,1;1674,1888,4,0,B,p,1;169q,1667,4,0,O,p,1;169z,1750,4,0,B,p,1;16a0,1750,4,0,B,p,1;16a2,1750,4,0,B,p,1;16ct,1885,4,0,G,p,1;16dd,1550,2,0,A,p,1;16ea,1890,4,0,P,o,1;16f6,1884,4,0,O,p,1;16pj,600,6,0,B,o,1;170c,1831,4,0,A,o,1;175e,1795,4,0,O,o,1;17cr,1766,2,0,O,o,1;17qp,1856,4,0,O,o,1;17tc,1683,6,0,A,s,1;17up,1778,4,0,B,o,1;180e,700,2,0,P,s,1;1844,1537,4,0,M,p,1;188g,1849,4,0,G,p,1;189f,1833,4,0,O,o,1;189n,750,3,0,B,s,1;189o,1100,3,0,B,s,1;189p,650,3,0,B,s,1;189q,802,3,0,B,s,1;18a2,1800,3,0,A,s,1;18dj,1300,3,0,A,o,1;18es,1450,2,0,P,p,1;18f7,900,3,0,B,s,1;18f8,650,3,0,B,s,1;18f9,950,3,0,B,s,1;18fa,900,3,0,B,s,1;18fb,650,3,0,B,s,1;18fc,700,3,0,B,s,1;18fe,850,3,0,B,s,1;18g1,1850,4,0,G,s,1;18gc,1414,2,0,P,s,1;18hd,1790,4,0,P,o,1;190l,1885,4,0,B,o,1;190m,1850,4,0,G,s,1;190w,1850,4,0,O,o,1;19g0,1700,2,0,P,o,1;19os,1850,4,0,A,o,1;19ow,1850,4,0,A,o,1;19tn,1850,4,0,A,o,1;19to,1850,4,0,A,o,1;19tp,1850,4,0,A,o,1;19u6,1850,4,0,B,o,1;1a1u,1750,4,0,O,o,1;1aa2,1050,4,0,O,o,1;1ab8,1400,4,0,O,o,1;1aem,1850,4,0,B,o,1;1akt,1850,4,0,B,o,1;1al0,1850,4,0,B,o,1;1anl,1425,4,0,B,o,1;1apd,1550,2,0,G,o,1;1at0,1850,2,0,B,o,1;1avn,1948,2,0,B,o,0;1awh,1117,0,0,O,p,1;1awq,550,2,0,B,s,1;1b1g,1850,2,0,O,o,1;1b1h,1850,2,0,O,o,1;1bao,0,2,0,P,s,0;1bed,1846,0,0,O,p,1;1bgi,758,2,0,O,s,1;1bgj,763,2,0,B,s,1;1bgk,763,2,0,B,s,1;1bgl,1500,2,0,G,s,1;1bgm,1500,2,0,P,s,1;1bgn,763,2,0,G,s,1;1bgo,460,2,0,B,s,1;1bgp,460,2,0,B,s,1;1bgq,763,2,0,B,s,1;1bgt,763,2,0,P,s,1;1bh2,650,2,0,O,s,1;1bh3,1506,2,0,G,s,1;1bh7,950,2,0,P,s,1;1bh8,534,2,0,P,s,1;1bh9,980,2,0,P,s,1;1bha,750,2,0,P,s,1;1bhb,600,2,0,P,s,1;1bhc,600,2,0,P,s,1;1bhf,763,2,0,G,s,1;1bhg,950,2,0,P,s,1;1bhj,600,2,0,P,s,1;1bhk,444,2,0,B,s,0;1bhl,550,2,0,O,s,1;1bho,763,2,0,P,s,1;1bhp,707,2,0,B,s,1;1bhr,1110,2,0,P,s,1;1bhs,1110,2,0,G,s,1;1bht,763,2,0,G,s,1;1bhw,1950,2,0,G,s,1;1bhx,1506,2,0,G,s,1;1bhy,1506,2,0,P,s,1;1bhz,1506,2,0,P,s,1;1bi0,800,2,0,P,s,1;1bi1,763,2,0,G,s,1;1bi3,751,2,0,B,s,1;1bi4,1506,2,0,G,s,1;1bi6,1190,2,0,G,s,1;1bi7,1190,2,0,A,s,1;1big,1190,2,0,A,s,1;1bih,1190,2,0,A,s,1;1bii,763,2,0,O,s,1;1biu,1506,2,0,O,s,1;1bix,526,2,0,B,s,1;1biz,763,2,0,O,s,1;1bj0,763,2,0,O,s,1;1bj1,763,2,0,O,s,1;1bj2,763,2,0,O,s,1;1bj6,763,2,0,B,s,1;1bj7,763,2,0,B,s,1;1bjh,541,2,0,O,s,1;1bji,574,2,0,B,s,1;1bjj,484,2,0,P,s,1;1bjm,1600,2,0,O,s,1;1bjr,1506,2,0,P,s,1;1bjs,763,2,0,P,s,1;1bjt,1506,2,0,P,s,1;1bju,1506,2,0,P,s,1;1bjv,1450,2,0,B,s,1;1bki,555,2,0,B,s,1;1bkk,650,2,0,O,s,1;1bkl,1506,2,0,G,s,1;1bkm,1506,2,0,P,s,1;1bko,1200,2,0,B,s,1;1bkp,1950,2,0,B,s,0;1bkq,1282,2,0,G,s,1;1bks,1200,2,0,P,s,1;1bkt,1624,2,0,G,s,1;1bky,1030,2,0,P,s,1;1bkz,1030,2,0,P,s,1;1bl2,800,2,0,P,s,1;1bl3,517,2,0,P,s,1;1bl4,1506,2,0,B,s,1;1bl7,585,2,0,P,s,0;1bl8,950,2,0,G,s,0;1bla,1900,2,0,P,s,1;1blb,550,2,0,B,s,1;1blc,1750,2,0,A,s,1;1blh,1000,2,0,P,s,0;1bli,1411,2,0,B,s,1;1blj,1885,2,0,B,s,0;1blk,1885,2,0,P,s,0;1bll,600,2,0,P,s,1;1blr,763,2,0,P,s,1;1blt,1506,2,0,P,s,1;1blu,555,2,0,P,s,1;1blx,1600,2,0,P,s,1;1bly,1750,2,0,B,s,1;1blz,950,2,0,P,s,1;1bm0,950,2,0,P,s,1;1bm1,1750,2,0,G,s,1;1bm2,1417,5,0,B,p,1;1bm3,1417,5,0,O,p,1;1bm4,1417,5,0,B,p,1;1bm5,1417,5,0,O,p,1;1bm6,1417,5,0,O,p,1;1bm7,1417,5,0,O,p,1;1bm8,1417,5,0,G,p,1;1bm9,1417,5,0,P,p,1;1bma,1417,5,0,P,p,1;1bmb,1417,5,0,O,p,1;1bmc,1417,5,0,P,p,1;1bmd,1417,5,0,P,p,1;1bme,1417,5,0,O,p,1;1bmf,1417,5,0,O,p,1;1bmg,1417,5,0,O,p,1;1bmh,1417,5,0,O,p,1;1bmi,1417,5,0,O,p,1;1bmj,1417,5,0,O,p,1;1bmk,1417,5,0,O,p,1;1bml,1417,5,0,O,p,1;1bmm,1417,5,0,O,p,1;1bmn,1417,5,0,O,p,1;1bmo,1417,5,0,O,p,1;1bmp,1417,5,0,O,p,1;1bmq,517,2,0,P,s,1;1bmu,517,2,0,P,s,1;1bmv,1750,2,0,G,s,1;1bmx,750,2,0,B,s,1;1bmz,763,2,0,B,s,1;1bn1,604,2,0,P,s,1;1bn2,1506,2,0,G,s,1;1bn5,1110,2,0,G,s,1;1bn7,900,2,0,P,s,1;1bna,1110,2,0,G,s,1;1bnc,545,2,0,P,s,1;1bnd,1506,2,0,A,s,1;1bne,1110,2,0,P,s,1;1bnl,544,2,0,O,s,1;1bnp,1678,2,0,G,s,1;1bnr,500,2,0,P,s,1;1bnu,542,2,0,B,s,1;1bnw,800,2,0,P,s,1;1bnx,717,2,0,B,s,1;1bo2,600,2,0,B,s,1;1bo3,763,2,0,P,s,1;1bo6,950,2,0,P,s,1;1bp2,583,2,0,P,s,1;1bp4,649,2,0,P,s,1;1bp5,460,2,0,P,s,1;1bp7,524,2,0,B,s,1;1bp8,400,2,0,B,s,1;1bpb,763,2,0,B,s,1;1bq7,350,2,0,B,p,1;1bqa,1110,2,0,P,p,0;1bqb,800,6,0,B,o,1;1bta,1766,2,0,B,o,1;1btb,1800,2,0,A,o,1;1btr,1750,2,0,G,o,1;1btv,1750,2,0,B,o,1;1bu0,1850,2,0,B,o,0;1bun,1850,2,0,G,o,1;1c48,1767,4,0,O,s,1;1c49,1767,4,0,O,s,1;1c4c,1200,4,0,O,s,1;1c4d,1050,4,0,G,s,1;1c4n,852,4,0,B,s,1;1c7s,758,5,0,B,s,0;1c7t,758,5,0,B,s,1;1chw,300,1,0,B,s,1;1cqz,950,2,0,P,o,1;1cr2,947,2,0,G,o,1;1d0s,1425,6,0,B,s,1;1d4x,1850,2,0,O,o,1;1d7m,1850,2,0,B,o,1;1dbp,1917,2,0,B,o,0;1dbr,1917,2,0,B,o,0;1ddk,1875,2,0,A,o,0;1ddl,1950,2,0,O,o,0;1ddo,1930,2,0,G,o,1;1ddq,1800,2,0,A,o,1;1ddr,1800,2,0,A,o,1;1dds,1800,2,0,A,o,1;1ddt,1800,2,0,A,o,1;1ddu,1800,2,0,A,o,1;1ddv,1800,2,0,A,o,1;1ddw,1800,2,0,A,o,1;1ddx,1800,2,0,A,o,1;1ddy,1779,2,0,A,o,1;1ddz,1828,2,0,A,o,1;1de0,1828,2,0,A,o,1;1de1,1828,2,0,A,o,1;1de2,1828,2,0,A,o,1;1de3,1828,2,0,A,o,1;1de4,1828,2,0,A,o,1;1de5,1828,2,0,A,o,1;1de6,1950,2,0,B,o,0;1de7,1950,2,0,B,o,0;1dga,1906,4,0,O,o,1;1dh0,700,6,0,P,s,1;1dh1,700,6,0,P,s,1;1doi,850,6,0,P,s,1;1dr7,564,2,0,O,o,1;1e2p,1617,2,0,O,s,1;1e2s,1050,2,0,P,s,1;1e3i,1250,6,0,B,s,1;1e4n,1250,2,0,P,s,1;1e4o,1418,2,0,G,o,1;1e5z,1183,6,0,B,s,1;1e6m,1400,4,0,O,p,1;1e7y,1750,4,0,A,o,1;1e8z,1400,4,0,O,p,1;1efl,1750,2,0,O,o,1;1egg,1550,4,0,O,p,1;1egl,653,3,0,P,s,1;1el0,800,6,0,G,o,1;1em1,1900,2,0,A,s,1;1em8,536,2,0,P,s,1;1eon,1850,2,0,G,o,1;1eqh,1850,4,0,O,o,1;1fvs,1800,4,0,O,o,1;1gpf,1650,4,0,A,o,1;1gpg,1620,4,0,A,o,1;1gpi,1717,4,0,A,o,1;1gpj,1650,4,0,O,o,1;1gq6,1800,4,0,A,o,1;1gqt,1800,4,0,A,o,1;1gsc,1750,4,0,O,o,1;1gvm,1778,2,0,G,o,1;1gw2,1699,2,0,O,o,1;1h8m,1750,2,0,O,o,1;1h8o,1750,2,0,O,o,0;1h8p,1750,2,0,O,o,0;1h8r,1750,2,0,O,o,1;1h8s,1750,2,0,O,o,1;1hzg,1717,2,0,A,o,1;1i6m,1506,2,0,O,o,1;1ia1,1600,2,0,O,o,1;1ia2,1600,2,0,O,o,1;1jsd,1550,0,3,B,s,1;1jul,76,0,0,B,s,1;1jum,583,1,0,B,s,1;1jun,717,0,0,P,s,1;1juo,1950,0,0,B,s,1;1juw,1100,0,1,B,s,1;1jux,800,6,0,B,s,1;1juy,800,3,0,B,s,1;1jvn,1700,5,0,B,p,1;1jwj,1350,4,0,O,p,1;1jxh,1650,3,0,P,s,1;1jxu,975,6,0,G,s,1;1k16,1651,5,0,O,p,1;1k3u,800,6,0,O,s,1;1k4j,425,1,0,P,s,1;1k50,1650,0,0,P,o,1;1k6x,1400,4,0,O,p,1;1k8m,1943,2,0,B,p,0;1k8y,1943,2,0,O,p,0;1k92,1954,2,0,A,p,0;1k97,1943,2,0,P,p,0;1ka1,1943,2,0,O,p,0;1kab,1954,2,0,A,p,0;1kad,1954,2,0,A,p,0;1kae,1943,2,0,O,p,0;1kfy,768,6,0,B,s,1;1kh4,1616,4,0,O,p,1;1khc,1050,2,0,B,s,1;1khq,1150,0,0,O,s,1;1ki1,1707,4,0,G,s,1;1ki2,1707,4,0,P,s,1;1klr,1790,4,0,G,p,1;1km2,1335,4,0,M,p,1;1kmf,1733,2,0,O,s,1;1ksd,1050,0,0,B,s,1;1kyn,900,1,0,P,p,1;1lfd,1588,0,0,O,s,1;1lg3,1883,2,0,A,s,1;1lic,1850,2,0,G,s,1;1lm4,1850,0,0,O,p,1;1lq5,1565,3,0,B,p,1;1lqo,783,0,5,B,s,1;1lr9,1090,0,0,P,p,1;1lra,1090,0,0,B,p,1;1lrb,1090,0,0,B,p,1;1lrc,1090,0,0,P,p,1;1lrd,1090,0,0,P,p,1;1ls4,1150,0,0,P,p,1;1ls6,1150,0,0,G,p,1;1ls8,1150,0,0,O,p,1;1lsa,1150,0,0,G,p,1;1lsb,1150,0,0,P,p,1;1lse,1150,0,0,P,p,1;1lsg,1150,0,1,B,p,1;1lsh,1150,0,0,O,p,1;1lsm,1117,0,0,O,p,1;1lsn,1117,0,0,O,p,1;1lso,1117,0,0,P,p,1;1lsp,1117,0,0,P,p,1;1lsq,1117,0,5,G,p,1;1lsr,1117,0,0,P,p,1;1lss,1117,0,0,P,p,1;1lst,1117,0,2,P,p,1;1lsu,1117,0,0,O,p,1;1lsv,1117,0,0,P,p,1;1lsw,1117,0,2,G,p,1;1lsx,1117,0,0,O,p,0;1lsy,1117,0,0,O,p,0;1lsz,1117,0,0,O,p,0;1lt0,1117,0,0,O,p,0;1lt1,1117,0,0,O,p,0;1lt2,1117,0,0,O,p,0;1lt3,1117,0,0,O,p,0;1lt4,1117,0,0,O,p,0;1lt5,1117,0,0,O,p,0;1lt6,1117,0,0,O,p,0;1lt7,1117,0,0,O,p,0;1lt8,1117,0,0,O,p,0;1lt9,1117,0,0,O,p,0;1lta,1117,0,0,O,p,0;1ltb,1117,0,0,O,p,0;1ltc,1117,0,0,O,p,0;1ltd,1117,0,0,O,p,0;1lte,1117,0,0,O,p,0;1ltf,1117,0,0,O,p,0;1ltg,1117,0,0,O,p,0;1lth,1117,0,0,O,p,0;1lti,1117,0,0,O,p,0;1ltj,1117,0,0,O,p,0;1ltk,1117,0,0,O,p,0;1ltl,1117,0,0,O,p,0;1ltm,1117,0,0,O,p,0;1m0i,1117,0,0,O,p,0;1m0w,266,7,0,O,s,1;1m0x,1183,0,0,O,o,1;1m0y,1050,5,0,G,s,1;1m2y,1650,5,0,B,p,1;1m3g,1317,4,0,O,s,1;1m3l,1317,4,0,P,p,1;1m56,1000,5,0,O,s,1;1m6o,1750,0,1,B,s,1;1m6p,1750,0,5,B,s,1;1m6q,1750,0,0,O,o,1;1m6r,1817,0,0,O,p,1;1m6t,1518,0,1,B,s,1;1m6u,1750,0,0,B,s,1;1mbm,1817,0,0,O,s,1;1mia,1400,5,0,O,s,1;1mkq,1499,6,0,O,s,1;1mm1,1750,4,0,O,o,1;1mm2,1750,4,0,O,o,1;1mm3,1750,4,0,O,o,1;1mm4,1750,4,0,O,o,1;1mpg,1291,4,0,P,s,1;1mqb,1707,4,0,O,p,1;1mzh,600,0,2,B,s,1;1n8c,1800,3,0,B,p,1;1n9n,1821,4,0,O,p,1;1ne1,1400,4,0,O,p,1;1ne2,2011,4,0,O,s,0;1ne3,1380,4,0,P,p,1;1njw,1783,4,0,O,p,1;1o1i,1283,4,0,O,p,1;1o47,2011,4,0,O,s,0;1o49,1467,0,0,O,o,1;1o4e,650,0,0,G,s,1;1oap,1750,4,0,O,p,1;1ob0,1609,4,0,O,p,1;1obh,1083,5,0,O,p,1;1obw,1515,5,0,O,p,1;1obx,1538,5,0,O,p,1;1oby,1588,5,0,O,p,1;1obz,1150,5,0,B,s,1;1oc1,1383,5,0,M,p,1;1oc2,1475,5,0,P,p,1;1oc4,1596,5,0,B,p,1;1oc5,1379,5,0,M,p,1;1oc6,2009,6,0,B,s,0;1ocj,1500,4,0,G,o,1;1oej,1300,4,0,M,p,1;1oil,1923,6,0,B,s,1;1oiq,1650,2,0,A,s,1;1ojt,1979,4,0,B,o,0;1ooe,1845,4,0,B,o,1;1ooi,1383,4,0,O,o,1;1oux,1700,0,0,O,s,1;dmv2,1289,6,0,P,s,1;dujp,250,0,0,B,s,1;dv15,550,0,0,O,s,1;e01o,1250,2,0,P,s,1;e9tq,1850,5,0,O,p,1;eaar,1750,2,0,G,o,1;eaas,1750,2,0,A,o,1;eabt,1650,2,0,O,o,1;eaes,1110,2,0,B,s,0;eafx,1750,2,0,A,o,1;eag8,1100,2,0,G,s,0;eaiv,1650,2,0,G,o,0;eaix,1617,2,0,G,o,0;eajd,1506,2,0,B,o,0;eanv,817,4,0,B,s,1;ednt,1884,4,0,B,p,1;edo3,1475,4,0,O,p,1;edox,1783,4,0,O,p,1;edq3,1483,4,0,O,p,1;eds9,1120,4,0,O,o,1;eh8b,1935,4,0,O,o,0;ejzh,1417,5,0,O,p,1;embq,1750,5,0,O,p,1;embr,1777,5,0,M,p,1;eorn,200,0,0,P,s,1;er9h,1563,4,0,M,p,1;esgb,750,4,5,B,p,1;esnd,1788,4,0,O,o,1;eu1n,1450,5,0,M,p,1;ey2l,1450,5,0,O,s,1;f0ij,1150,5,0,G,s,1;f0ik,1267,5,0,O,s,1;f13i,1012,6,0,M,s,1;f4bc,575,6,0,B,s,1;f4bd,400,0,0,B,s,1;f4bf,1100,0,0,O,s,1;f4lb,1815,4,0,G,p,1;f97t,1750,2,0,O,o,1;f9a7,1805,4,0,O,o,1;f9l6,1999,4,0,O,o,0;fa5r,633,0,0,P,s,1;fj7u,1973,4,0,M,o,0;ft8k,1821,2,3,A,p,1;g21b,1750,5,0,O,p,1;g221,1698,5,0,O,s,1;g28x,1820,4,0,A,o,1;g467,1950,4,0,A,o,0;g468,1950,4,0,A,o,0;g469,1950,4,0,A,o,0;g46a,1950,4,0,A,o,0;g46b,1950,4,0,A,o,0;g46c,1950,4,0,A,o,0;g46d,1950,4,0,A,o,0;g46e,1950,4,5,A,o,0;g46f,1950,4,0,A,o,0;g46g,1950,4,0,A,o,0;g490,1283,4,0,P,s,1;g491,1363,4,0,B,p,1;g492,1346,4,0,P,p,1;g493,1487,4,0,P,p,1;g67l,1823,4,0,G,p,1;g8dh,1487,4,0,M,p,1;gv2c,1888,0,0,P,o,1;hgx1,1645,2,0,A,o,1;hhrz,1437,4,0,G,p,1;hhsf,1680,4,0,O,o,1;hhsh,1672,4,0,G,p,1;hhsm,1805,4,0,O,p,1;hhtz,1955,4,0,O,p,0;hhu0,1967,4,0,O,p,0;hmx0,1868,0,0,O,p,1;hoz7,1400,4,0,O,p,1;hq1l,1895,4,0,O,p,1;hr8l,1433,6,0,O,o,1;hr8p,1500,6,0,B,s,1;hr8q,1750,6,0,B,s,1;hrya,1250,4,0,B,o,1;hryc,1350,4,0,O,p,1;hu73,1200,6,0,B,s,1;hui7,1000,5,0,G,p,1;hvy8,1850,5,0,O,o,1;hym5,1150,5,0,O,p,1;hyus,1898,0,0,O,o,0;hz9f,1850,0,0,O,o,0;hzk8,1949,2,0,O,o,0;i1f0,1875,4,0,A,p,1;i2o5,1950,4,2,A,p,0;i32b,1483,4,0,O,p,1;i381,1383,5,0,P,p,1;i43o,1217,4,0,B,o,1;i43u,1700,4,0,A,o,1;i445,1617,4,0,O,p,1;i44t,1855,4,0,O,p,1;i5m2,1910,4,0,O,o,0;i6ux,1878,6,0,O,o,1;i86j,1506,2,0,B,s,0;i8wp,1751,3,0,O,p,1;i8x8,1050,4,0,G,s,1;iabm,1250,4,0,O,p,1;iac0,1622,4,0,A,p,1;iad1,1600,4,0,M,p,1;iad2,1750,4,0,P,p,1;iad3,1700,4,0,B,p,1;iad5,1859,4,0,G,o,1;iafx,1965,4,0,O,p,0;iags,1986,4,0,O,o,0;ibnd,1267,5,0,B,p,1;ibnf,1333,5,0,O,p,1;ibny,1719,5,0,O,o,1;icmb,1885,6,0,B,p,1;id1s,1050,5,0,O,s,1;id7x,1800,0,0,O,p,1;id7y,1800,0,0,O,p,1;id7z,1800,0,0,O,p,1;id80,1800,0,0,O,p,1;id81,1800,0,0,O,p,1;id82,1800,0,0,O,p,0;id83,1800,0,0,O,p,1;id84,1800,0,0,O,p,1;id85,1800,0,0,O,p,1;id86,1800,0,0,O,p,1;id87,1800,0,5,O,p,1;id88,1800,0,5,O,p,1;id89,1800,0,0,O,p,1;id8a,1800,0,0,O,p,1;id8b,1800,0,0,O,p,1;id8c,1800,0,0,O,p,1;id8d,1800,0,0,O,p,1;id8e,1800,0,0,O,p,1;id9v,1918,4,0,O,p,0;ie04,1786,4,0,O,o,1;ioun,1637,4,0,B,p,1;j32w,1413,4,0,G,o,1;j4cs,1317,4,0,P,p,1;j6wp,1867,4,0,G,p,1;j889,1816,4,0,O,p,1;j88a,1830,4,0,O,p,1;jbj9,1417,5,0,O,s,1;jc5f,1150,4,0,O,p,1;jc5g,1150,4,0,O,p,1;jc5h,1393,4,5,O,o,1;jc5p,1668,4,0,O,o,1;jc5q,1665,4,0,O,p,1;jd5v,1741,4,0,O,o,1;jerp,1101,5,0,O,o,0;jfq3,1755,4,0,G,p,1;jfq4,1767,4,0,G,p,1;jjpr,18,2,0,B,o,1;jjq4,18,2,0,O,o,1;jkh2,1300,4,0,P,p,1;jmaz,1917,0,0,O,p,0;jmb1,1917,0,0,P,p,0;jn8u,1875,4,0,O,p,1;jn9q,1920,4,0,P,p,0;jna1,1983,4,0,P,p,0;jplz,1942,2,0,O,p,0;jpm0,1942,2,0,O,p,0;jpm1,1942,2,0,O,p,0;jpm2,1942,2,0,O,p,0;jqaz,1942,2,0,O,p,0;jqog,1769,4,0,O,o,1;jrks,1917,6,0,B,p,0;jth3,700,6,0,B,s,1;jth5,817,6,0,G,s,1;jugk,1641,2,0,O,s,1;jwxz,1668,4,0,B,o,1;jyz1,1700,6,0,B,s,1;k1ud,1217,2,4,O,p,1;k6pj,1150,5,0,B,p,0;k6yn,1828,4,0,O,o,1;kc6m,1750,3,0,B,s,1;kro7,1150,5,0,M,s,0";
+// 人工校对：标题里写明手印的藏品 [id, 手印, 标题, 地区, 年代, 图片]
+const IMG='https://images.metmuseum.org/CRDImages/as/web-large/';
+const MUDLAB=[
+[37976,'abhaya','Buddha Giving Safety to Mariners (Prajnaparamita leaf)','India (Bengal) or Bangladesh','ca. 1090','DP238221.jpg'],
+[38198,'abhaya','Standing Buddha Offering Protection','India (Mathura)','late 5th c.','DT237.jpg'],
+[38965,'abhaya','Buddha Offering Protection','India (probably Bihar)','late 6th–early 7th c.','DP-15581-036.jpg'],
+[39197,'abhaya','Buddha Offering Protection','Sri Lanka','10th c.','DT5223.jpg'],
+[45449,'abhaya','Buddha offering protection','India (Deccan)','5th c.','DP-26346-002.jpg'],
+[72392,'abhaya','Buddha Offering Protection','India (Nagapattinam)','11th–12th c.','DT5658.jpg'],
+[74896,'abhaya','Buddha Offering Protection (Prajnaparamita leaf)','India (Bihar or West Bengal)','12th c.','1985_400_9_d1.JPG'],
+[75408,'abhaya','Buddha Offering Protection','Sri Lanka, Kandy','18th c.','L_2010_475_5_O1.jpg'],
+[75413,'abhaya','Buddha Offering Protection','Sri Lanka','mid-15th–16th c.','DP219479.jpg'],
+[42733,'abhaya','Buddha Maitreya (Mile)，施无畏 + 与愿','China, Northern Wei','dated 486','DP170102.jpg'],
+[42162,'abhaya','Buddha Maitreya (Mile) Altarpiece，施无畏 + 与愿','China, Northern Wei','dated 524','DP217575.jpg'],
+[74909,'varada','Green Tara Dispensing Boons','India, West Bengal or Bangladesh','early 12th c.','27 DP238217R2_61C.jpg'],
+[74912,'varada','Avalokiteshvara Dispensing Boons','India, West Bengal or Bangladesh','early 12th c.','DP238220.jpg'],
+[76445,'varada','Enthroned Buddha Granting Boons','Pakistan (Gilgit Kingdom)','ca. 600','DP249856.jpg'],
+[42733,'varada','Buddha Maitreya (Mile)，施无畏 + 与愿','China, Northern Wei','dated 486','DP170102.jpg'],
+[42162,'varada','Buddha Maitreya (Mile) Altarpiece，施无畏 + 与愿','China, Northern Wei','dated 524','DP217575.jpg'],
+[38230,'dhyana','Meditating Buddha','Gandhara','3rd–5th c.','1984_486_6_238172.jpg'],
+[38640,'dhyana','Meditating Buddha Attended by Two Bodhisattvas','Pakistan (Swat Valley)','7th–8th c.','1995_570_2.jpg'],
+[38978,'dhyana','Buddha in Meditation Posture','Sri Lanka','ca. 9th c.','1986_149.jpg'],
+[39030,'dhyana','Meditating Bodhisattva','Indonesia (Java)','9th c.','264852.jpg'],
+[39489,'dhyana','Meditating Buddha with Alms Bowl','India (Bihar)','late 10th–early 11th c.','DP158746.jpg'],
+[72301,'dhyana','Buddha Seated in Meditation','Sri Lanka','16th c.','DP219472.jpg'],
+[61820,'dhyana','Seated Buddha, probably Shakyamuni','China, Sixteen Kingdoms','late 4th–early 5th c.','DP-15581-062.jpg'],
+[42163,'dhyana','Buddha, probably Amitabha','China, Tang','early 7th c.','DP-15581-004.jpg'],
+[38118,'vitarka','Vajrapani Attends the Buddha at His First Sermon','Gandhara','ca. 2nd c.','DP123360.jpg'],
+[38123,'vitarka','Buddha Preaching the First Sermon at Sarnath','India (Nalanda)','11th c.','4 DP314867r4_61A.jpg'],
+[38272,'vitarka','Seated Preaching Buddha','Indonesia (Java)','9th c.','1982_220_4.JPG'],
+[38358,'vitarka','Buddha Preaching the First Sermon','Nepal (Kathmandu Valley)','8th–9th c.','1989_294.JPG'],
+[38541,'vitarka','Portable Shrine: Shakyamuni Preaching his First Sermon','Gandhara','5th–6th c.','1991_407_1_DP123388.jpg'],
+[38928,'vitarka','Enthroned Preaching Buddha','India (Bihar)','late 9th c.','1987_142_337_F_sf.jpg'],
+[38951,'vitarka','Buddha Preaching','Thailand (Buriram)','8th c.','LK.1982.220.5_DP310130R2_25U.jpg'],
+[38987,'vitarka','Preaching Buddha','Kashmir or Pakistan','8th c.','DT5713.jpg'],
+[39199,'vitarka','Buddha Preaching','Thailand','8th–early 9th c.','LK.1993.387.6_DP309913r2_25H.jpg'],
+[50415,'vitarka','Miniature Hand in Vitarka Mudra','Indonesia (Java)','8th–10th c.','1998_544_448.JPG'],
+[74832,'vitarka','Buddha Expounding the Dharma','Sri Lanka (Anuradhapura)','late 8th c.','DP210601.jpg'],
+[74906,'vitarka','Avalokitesvara Expounding the Dharma','India, West Bengal or Bangladesh','early 12th c.','DP238214.jpg'],
+[75409,'vitarka','Buddha Preaching the Dharma','Sri Lanka (Kandy)','18th c.','2010_475_6_O1.jpg'],
+[690059,'vitarka','The Historical Buddha Preaching (Kako genzai inga kyō)','Japan, Nara','mid-8th c.','DP-757-002.jpg']
+];
+const REG=['南亚 · 犍陀罗','丝路 · 新疆中亚','中国 · 敦煌与中原','朝鲜半岛','日本','西藏 · 喜马拉雅','东南亚'];
+// 传播顺序：南亚 → 丝路 → 中国 → 朝鲜 → 日本；另两支：东南亚、西藏
+const LANE=[0,1,2,3,4,5,6];
+const DCOL={B:'#5e8c74',P:'#9cbca1',G:'#9c543c',A:'#b48454',M:'#843c24',O:'#8a7d68'};
+const DZH={B:'佛',P:'菩萨',G:'观音',A:'罗汉弟子',M:'曼荼罗',O:'其他'};
+const DH=[[366,'北凉'],[439,'北魏'],[535,'西魏'],[557,'北周'],[581,'隋'],[618,'初唐'],[705,'盛唐'],[781,'中唐'],[848,'晚唐'],[907,'五代'],[960,'宋'],[1036,'西夏'],[1227,'元'],[1368,'']];
+const M={
+ abhaya:{k:'怕',n:'施无畏印',sk:'Abhaya mudrā',mean:'右手上举，掌心向外。造像里是"不要怕"，给众生无畏。',hands:[{x:200,y:318,a:-90,m:-1,tr:-42}]},
+ varada:{k:'求',n:'与愿印',sk:'Varada mudrā',mean:'手自然垂下，掌心向外。造像里表示布施，满足众生的愿望。',hands:[{x:200,y:95,a:90,m:1,tr:42}]},
+ dhyana:{k:'乱',n:'禅定印',sk:'Dhyāna mudrā',mean:'双手仰掌相叠于腹前，拇指相抵。造像里表示入定，心不散乱。',hands:[{x:322,y:262,a:180,m:1,tr:38,ls:.85,ws:.8},{x:78,y:280,a:0,m:-1,tr:-38,ls:.85,ws:.8}]},
+ vitarka:{k:'惑',n:'说法印',sk:'Vitarka mudrā',mean:'拇指与食指相捻成环，其余三指舒展。造像里表示说法、开示。',hands:[{x:200,y:318,a:-90,m:-1,tr:-22,fold:[.45,0,0,0],touch:1}]}
+};
+const KEYS=Object.keys(M);
+const KW={abhaya:/怕|恐|担心|不安|焦虑|紧张|慌|害怕/,varada:/想要|希望|愿|求|缺|钱|工作|考|得不到/,dhyana:/乱|烦|停不|失眠|睡不|忙|躁|静不|累/,vitarka:/迷茫|不知道|选择|纠结|方向|困惑|怎么办|怀疑/};
+
+/* ---------- data ---------- */
+const labById={};MUDLAB.forEach(r=>{(labById[r[0]]=labById[r[0]]||[]).push(r)});
+const G=[];
+ENC.split(';').forEach(s=>{const p=s.split(',');const reg=+p[2];if(reg>6)return;const id=parseInt(p[0],36);
+ G.push({id,y:+p[1],r:reg,d:p[4],c:p[5],img:+p[6],labs:(labById[id]||[]).map(x=>x[1]),x:0,yy:0,vx:0,vy:0,rnd:Math.random(),rnd2:Math.random(),rnd3:Math.random()})});
+document.getElementById('nall').textContent=G.length.toLocaleString();
+const labCount={};KEYS.forEach(k=>labCount[k]=G.filter(g=>g.labs.includes(k)).length);
+
+/* ---------- canvas ---------- */
+const cv=document.getElementById('c'),cx=cv.getContext('2d');let W=0,H=0,DPR=1;
+function size(){DPR=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;cx.setTransform(DPR,0,0,DPR,0,0);layout()}
+const Y0=-50,Y1=2030;
+let C={x:0,y:0,R:0},TL={x0:0,x1:0,y0:0,lh:0};
+function yr2r(y){return C.R*(.16+.84*Math.max(0,Math.min(1,(y-Y0)/(Y1-Y0))))}
+function sectorA(r){return -Math.PI/2+r*(Math.PI*2/7)}
+function layout(){
+ const side=W>820?Math.min(W*.42,460):0;
+ C.x=(W-side)/2+(W>820?-10:0);C.y=H*.5;C.R=Math.min((W-side)*.38,H*.34);
+ TL.x0=Math.max(150,W*.13);TL.x1=W-60;TL.y0=W>820?H*.31:H*.17;TL.lh=(H*(W>820?.55:.5))/7;
+ const bins={};
+ G.forEach(g=>{
+  const a0=sectorA(g.r),span=Math.PI*2/7;
+  g.ma=a0+span*(.06+.88*g.rnd);g.mr=yr2r(g.y)+ (g.rnd2-.5)*C.R*.035;
+  g.mx=C.x+Math.cos(g.ma)*g.mr;g.my=C.y+Math.sin(g.ma)*g.mr;
+  const key=g.r+'_'+Math.round(g.y/12);const k=bins[key]=(bins[key]||0)+1;
+  const off=(k%2?1:-1)*Math.ceil((k-1)/2)*3.1;const lim=TL.lh*.42;
+  const wrap=Math.floor(Math.abs(off)/lim);
+  g.tx=tx(g.y)+wrap*3.1*(k%2?1:-1)+(g.rnd3-.5)*2;g.ty=TL.y0+TL.lh*(LANE[g.r]+.5)+((Math.abs(off)%lim)*Math.sign(off||1));
+  if(!g.x){g.x=g.mx;g.yy=g.my}
+ });
+}
+function tx(y){return TL.x0+(TL.x1-TL.x0)*(y-Y0)/(Y1-Y0)}
+addEventListener('resize',size);
+
+/* ---------- state ---------- */
+const st={step:0,key:null,text:'',prog:0,mode:0,modeT:0,t0:performance.now(),done:[],sand:[],hover:null};
+// mode: 0 = mandala, 1 = timeline (transition progress modeT 0..1)
+const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+
+function drawMandalaGuides(a){
+ if(a<=0)return;cx.save();cx.globalAlpha=a;
+ cx.strokeStyle='rgba(180,132,84,.55)';cx.lineWidth=1;
+ [500,1000,1500,2000].forEach(y=>{cx.beginPath();cx.arc(C.x,C.y,yr2r(y),0,Math.PI*2);cx.stroke()});
+ cx.font='12px "Noto Serif SC",serif';cx.fillStyle='rgba(107,95,78,.85)';cx.textAlign='center';
+ [500,1000,1500,2000].forEach(y=>cx.fillText(y,C.x,C.y-yr2r(y)-3));
+ // sector petals
+ for(let r=0;r<7;r++){const a0=sectorA(r),a1=a0+Math.PI*2/7,am=(a0+a1)/2;
+  cx.strokeStyle='rgba(46,42,36,.28)';cx.beginPath();cx.moveTo(C.x+Math.cos(a0)*C.R*.14,C.y+Math.sin(a0)*C.R*.14);
+  const R2=C.R*1.04;cx.quadraticCurveTo(C.x+Math.cos(a0)*R2*.95,C.y+Math.sin(a0)*R2*.95,C.x+Math.cos(am)*R2*1.07,C.y+Math.sin(am)*R2*1.07);
+  cx.quadraticCurveTo(C.x+Math.cos(a1)*R2*.95,C.y+Math.sin(a1)*R2*.95,C.x+Math.cos(a1)*C.R*.14,C.y+Math.sin(a1)*C.R*.14);cx.stroke();
+  cx.fillStyle='rgba(46,42,36,.8)';cx.font='14px "Noto Serif SC",serif';
+  const lx=C.x+Math.cos(am)*C.R*1.17,ly=C.y+Math.sin(am)*C.R*1.17;cx.fillText(REG[r].split(' · ')[0],lx,ly+5)}
+ cx.beginPath();cx.arc(C.x,C.y,C.R*.12,0,Math.PI*2);cx.strokeStyle='rgba(156,84,60,.6)';cx.stroke();
+ cx.restore();
+}
+function drawTimelineGuides(a){
+ if(a<=0)return;cx.save();cx.globalAlpha=a;
+ // Dunhuang period band in the China lane
+ const ly=TL.y0+TL.lh*2;cx.fillStyle='rgba(156,188,161,.16)';cx.fillRect(tx(366),ly,tx(1368)-tx(366),TL.lh);
+ cx.strokeStyle='rgba(180,132,84,.7)';cx.lineWidth=1;cx.font='11px "Noto Serif SC",serif';cx.fillStyle='rgba(132,60,36,.9)';cx.textAlign='left';
+ DH.forEach(([y,n],i)=>{const x=tx(y);cx.beginPath();cx.moveTo(x,ly);cx.lineTo(x,ly+6);cx.stroke();if(n&&/北魏|隋|初唐|盛唐|晚唐|宋|元/.test(n))cx.fillText(n,x+2,ly+15)});
+ cx.fillStyle='rgba(132,60,36,.9)';cx.font='12px "Noto Serif SC",serif';cx.fillText('莫高窟营建（366–1368）',tx(366),ly-4);
+ for(let r=0;r<7;r++){const y=TL.y0+TL.lh*r;cx.strokeStyle='rgba(46,42,36,.15)';cx.beginPath();cx.moveTo(TL.x0-8,y+TL.lh);cx.lineTo(TL.x1,y+TL.lh);cx.stroke();
+  cx.fillStyle='#2e2a24';cx.font='14px "Noto Serif SC",serif';cx.textAlign='right';cx.fillText(REG[r],TL.x0-14,y+TL.lh/2+5)}
+ cx.textAlign='center';cx.fillStyle='rgba(107,95,78,.9)';cx.font='12px "Noto Serif SC",serif';
+ for(let y=0;y<=2000;y+=250){const x=tx(y);cx.fillText(y===0?'公元元年':y,x,TL.y0+TL.lh*7+18);cx.strokeStyle='rgba(46,42,36,.12)';cx.beginPath();cx.moveTo(x,TL.y0);cx.lineTo(x,TL.y0+TL.lh*7);cx.stroke()}
+ // transmission arrow
+ cx.strokeStyle='rgba(156,84,60,.35)';cx.setLineDash([4,5]);cx.beginPath();
+ cx.moveTo(tx(150),TL.y0+TL.lh*.5);cx.bezierCurveTo(tx(400),TL.y0+TL.lh*1.5,tx(450),TL.y0+TL.lh*2.5,tx(550),TL.y0+TL.lh*2.5);cx.bezierCurveTo(tx(600),TL.y0+TL.lh*3.5,tx(650),TL.y0+TL.lh*4.5,tx(700),TL.y0+TL.lh*4.5);cx.stroke();cx.setLineDash([]);
+ // you
+ const ux=tx(2026),uy=TL.y0+TL.lh*7+42;cx.fillStyle='#c8442c';cx.beginPath();cx.arc(ux-6,uy,6+Math.sin(performance.now()/400)*1,0,Math.PI*2);cx.fill();
+ cx.textAlign='right';cx.font='14px "Ma Shan Zheng",serif';cx.fillText('你 · 2026',ux-18,uy+5);
+ cx.restore();
+}
+function frame(now){
+ cx.clearRect(0,0,W,H);
+ const t=(now-st.t0)/1000;
+ // mode tween
+ const fdt=Math.min(.05,(now-(st.lf||now))/1000);st.lf=now;const target=st.mode;const step=fdt/3.2;st.modeT=target>st.modeT?Math.min(target,st.modeT+step):Math.max(target,st.modeT-step);
+ const mT=ease(st.modeT);
+ drawMandalaGuides(1-mT*1.6);drawTimelineGuides(mT*1.6-.6);
+ const rot=t*.02*(1-mT);
+ const key=st.key,glowA=st.step>=1&&key?Math.min(1,st.prog*1.2+(st.step>=2?1:0)):0;
+ for(const g of G){
+  // per-grain staggered progress: older objects move first, like sand flowing along the route
+  const stag=Math.max(0,Math.min(1,(mT*1.6)-((g.y-Y0)/(Y1-Y0))*.6));const e=ease(stag);
+  const ca=Math.cos(rot),sa=Math.sin(rot);const mx=C.x+(g.mx-C.x)*ca-(g.my-C.y)*sa,my=C.y+(g.mx-C.x)*sa+(g.my-C.y)*ca;
+  const sway=Math.sin(t*1.3+g.rnd*20)*(1.2+3*Math.sin(Math.PI*e));
+  const gx=mx+(g.tx-mx)*e+sway*.6,gy=my+(g.ty-my)*e+Math.cos(t+g.rnd2*20)*(.8+6*Math.sin(Math.PI*e));
+  g.x+=(gx-g.x)*.18;g.yy+=(gy-g.yy)*.18;
+  const hit=key&&g.labs.includes(key);
+  let rad=1.7,col=DCOL[g.d],al=.85;
+  if(key&&st.step>=1){if(hit){rad=1.7+3.3*glowA;col=hit?'#5e8c74':col;al=1}else{al=.85-.5*glowA}}
+  cx.globalAlpha=al;cx.fillStyle=col;cx.beginPath();cx.arc(g.x,g.yy,rad,0,Math.PI*2);cx.fill();
+  if(hit&&glowA>.5){cx.globalAlpha=glowA*.9;cx.strokeStyle='#2e2a24';cx.lineWidth=.8;cx.stroke();cx.strokeStyle='#b48454';cx.beginPath();cx.arc(g.x,g.yy,rad+2.5,0,Math.PI*2);cx.stroke()}
+ }
+ cx.globalAlpha=1;
+ drawSand();
+ hoverCheck();
+ requestAnimationFrame(frame);
+}
+
+/* ---------- worry text → sand ---------- */
+function blowText(text){
+ if(!text)return;const oc=document.createElement('canvas'),fs=Math.min(44,W/(text.length+2));oc.width=W;oc.height=fs*2;const o=oc.getContext('2d');
+ o.font=`${fs}px "Ma Shan Zheng",serif`;o.fillStyle='#000';o.textAlign='center';o.fillText(text,W/2,fs*1.3);
+ const d=o.getImageData(0,0,oc.width,oc.height).data,y0=H*.86;
+ for(let y=0;y<oc.height;y+=3)for(let x=0;x<oc.width;x+=3)if(d[(y*oc.width+x)*4+3]>120)st.sand.push({x,y:y+y0,vx:0,vy:0,life:1,delay:(x/W)*1.2+Math.random()*.3,col:Math.random()<.5?'#2e2a24':'#9c543c'});
+}
+function drawSand(){
+ if(!st.sand.length)return;const dt=1/60;
+ st.sand=st.sand.filter(p=>p.life>0);
+ for(const p of st.sand){
+  if(st.blow){p.delay-=dt;if(p.delay<0){p.vx+=(.6+Math.random()*.8)*.25;p.vy+=(Math.random()-.65)*.3;p.x+=p.vx;p.y+=p.vy;p.life-=dt*.45}}
+  cx.globalAlpha=Math.max(0,p.life)*.85;cx.fillStyle=p.col;cx.fillRect(p.x,p.y,1.8,1.8)}
+ cx.globalAlpha=1;
+}
+
+/* ---------- hover cards ---------- */
+let mouse={x:-1,y:-1};addEventListener('mousemove',e=>{mouse.x=e.clientX;mouse.y=e.clientY});
+const card=document.getElementById('card'),tip=document.getElementById('tip');
+function hoverCheck(){
+ if(mouse.x<0||document.elementFromPoint(mouse.x,mouse.y)!==cv){card.style.display=tip.style.display='none';st.hover=null;return}
+ let best=null,bd=1e9;
+ for(const g of G){const dx=g.x-mouse.x,dy=g.yy-mouse.y,d=dx*dx+dy*dy;const pri=st.key&&g.labs.includes(st.key)?.25:1;if(d*pri<bd){bd=d*pri;best=g}}
+ if(!best||bd>140){card.style.display=tip.style.display='none';st.hover=null;cv.style.cursor='';return}
+ st.hover=best;cv.style.cursor='pointer';
+ const lab=st.key&&labById[best.id]&&labById[best.id].find(r=>r[1]===st.key)||labById[best.id]&&labById[best.id][0];
+ const px=Math.min(W-250,mouse.x+16),py=Math.min(H-300,mouse.y+12);
+ if(lab){card.style.display='block';tip.style.display='none';card.style.left=px+'px';card.style.top=py+'px';
+  const src=IMG+lab[5];if(document.getElementById('cimg').src!==encodeURI(src))document.getElementById('cimg').src=src;
+  document.getElementById('ctitle').textContent=lab[2];document.getElementById('cmeta').textContent=`${lab[3]} · ${lab[4]} · ${M[lab[1]].n}`}
+ else{card.style.display='none';tip.style.display='block';tip.style.left=px+'px';tip.style.top=py+'px';
+  tip.textContent=`${DZH[best.d]} · ${REG[best.r].split(' · ')[0]} · 约 ${best.y<0?'前'+(-best.y):best.y} 年 · Met #${best.id}`}
+}
+cv.addEventListener('click',()=>{if(st.hover)open('https://www.metmuseum.org/art/collection/search/'+st.hover.id,'_blank','noopener')});
+
+/* ---------- target hand (line drawing) ---------- */
+const R=Math.PI/180;
+function hand(o){const a=o.a*R,u=[Math.cos(a),Math.sin(a)],s=[-u[1],u[0]],m=o.m,ws=o.ws||1,ls=o.ls||1;
+ const P=(b,du,ds)=>[b[0]+u[0]*du+s[0]*ds,b[1]+u[1]*du+s[1]*ds];const Wp=[o.x,o.y],pts=[Wp],cmc=P(Wp,34*ls,40*m*ws);pts.push(cmc);
+ let t=cmc;[25,22,18].forEach(L=>{const g=a+o.tr*R;t=[t[0]+Math.cos(g)*L*ls,t[1]+Math.sin(g)*L*ls];pts.push(t)});
+ const base=[[118,30],[122,10],[116,-11],[104,-31]],lens=[[42,26,22],[47,29,23],[43,27,22],[34,21,19]],spr=[7,2,-3,-9];
+ base.forEach((b,i)=>{let k=P(Wp,b[0]*ls,b[1]*m*ws);pts.push(k);const f=(o.fold||[0,0,0,0])[i];let g=a+spr[i]*m*R*ws;
+  lens[i].forEach(L=>{g+=f*14*m*R;const l=L*ls*(1-.7*f);k=[k[0]+Math.cos(g)*l,k[1]+Math.sin(g)*l];pts.push(k)})});
+ if(o.touch){const lp=(p,q,r)=>[p[0]+(q[0]-p[0])*r,p[1]+(q[1]-p[1])*r];const mid=lp(pts[4],pts[8],.5);pts[4]=mid;pts[8]=mid;pts[3]=lp(pts[2],mid,.55);pts[7]=lp(pts[6],mid,.5)}
+ return {pts,W:Wp,m,ws,P}}
+const BW=[23,21,22,20,17];
+function handSVG(o){const h=hand(o),p=h.pts,f=n=>n.map(v=>v.toFixed(1)).join(','),ws=h.ws,fw=Math.max(.55,ws);
+ const fa=h.P(h.W,-190,0),poly=[h.P(h.W,0,34*h.m*ws),p[1],p[2],p[5],p[9],p[13],p[17],h.P(h.W,0,-34*h.m*ws)].map(f).join(' ');
+ const bones=[];[[1,2,3,4],[5,6,7,8],[9,10,11,12],[13,14,15,16],[17,18,19,20]].forEach((c,i)=>{for(let j=0;j<3;j++)bones.push([p[c[j]],p[c[j+1]],BW[i]*fw])});
+ const L=(a,b,w,c)=>`<line x1="${a[0].toFixed(1)}" y1="${a[1].toFixed(1)}" x2="${b[0].toFixed(1)}" y2="${b[1].toFixed(1)}" stroke-width="${w}" stroke="${c}" stroke-linecap="round"/>`;
+ return `<g>${L(h.W,fa,66*ws+5,'#2e2a24')}<polygon points="${poly}" fill="#2e2a24" stroke="#2e2a24" stroke-width="5" stroke-linejoin="round"/>${bones.map(b=>L(b[0],b[1],b[2]+5,'#2e2a24')).join('')}${L(h.W,fa,66*ws,'#ede2cb')}<polygon points="${poly}" fill="#ede2cb"/>${bones.map(b=>L(b[0],b[1],b[2],'#ede2cb')).join('')}</g>`}
+
+/* ---------- live hand (MediaPipe) ---------- */
+const hc=document.getElementById('hc'),hx=hc.getContext('2d'),vid=document.getElementById('vid'),statusEl=document.getElementById('status');
+let landmarker=null,lastHands=[],camOK=false,simHold=false,lastSeen=0;
+async function initCam(){
+ if(landmarker||camOK)return;
+ try{
+  statusEl.textContent='正在打开摄像头与手部模型…';
+  const stream=await navigator.mediaDevices.getUserMedia({video:{width:640,height:480,facingMode:'user'}});
+  vid.srcObject=stream;await vid.play();camOK=true;vid.style.display='block';
+  const {FilesetResolver,HandLandmarker}=await import('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs');
+  const fs=await FilesetResolver.forVisionTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm');
+  landmarker=await HandLandmarker.createFromOptions(fs,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task',delegate:'GPU'},runningMode:'VIDEO',numHands:2});
+  statusEl.textContent='摄像头已就绪 · 手部模型 MediaPipe Hands';detectLoop();
+ }catch(e){statusEl.textContent='没有可用的摄像头（或被拒绝）：可以按住"按住模拟"或空格键体验。';console.warn(e)}
+}
+let lastVT=-1;
+function detectLoop(){
+ if(landmarker&&vid.readyState>=2&&vid.currentTime!==lastVT){lastVT=vid.currentTime;
+  const res=landmarker.detectForVideo(vid,performance.now());
+  lastHands=(res.landmarks||[]).map(l=>l.map(p=>({x:1-p.x,y:p.y,z:p.z})));if(lastHands.length)lastSeen=performance.now()}
+ requestAnimationFrame(detectLoop);
+}
+const D=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+function feats(h){const pw=D(h[0],h[9])||1e-3;const ext=[8,12,16,20].map((t,i)=>{const pip=[6,10,14,18][i];return D(h[t],h[0])>D(h[pip],h[0])*1.12&&D(h[t],h[0])>pw*1.25});
+ const tipY=(h[8].y+h[12].y+h[16].y+h[20].y)/4;return{pw,ext,up:tipY<h[0].y-.55*pw,down:tipY>h[0].y+.35*pw,pinch:D(h[4],h[8])<.38*pw}}
+function matchScore(key,hands){
+ if(!hands.length)return 0;
+ if(key==='dhyana'){if(hands.length<2)return .15;const [a,b]=hands,fa=feats(a),fb=feats(b),pw=(fa.pw+fb.pw)/2;
+  const th=D(a[4],b[4])<.75*pw,flatA=Math.abs(a[12].y-a[0].y)<.8*fa.pw,flatB=Math.abs(b[12].y-b[0].y)<.8*fb.pw;return (th?.5:0)+(flatA?.25:0)+(flatB?.25:0)}
+ let best=0;for(const h of hands){const f=feats(h),n=f.ext.filter(Boolean).length;let s=0;
+  if(key==='abhaya')s=(n>=4?.6:n*.12)+(f.up?.4:0)-(f.pinch?.3:0);
+  if(key==='varada')s=(n>=4?.6:n*.12)+(f.down?.4:0);
+  if(key==='vitarka'){const n3=f.ext.slice(1).filter(Boolean).length;s=(f.pinch?.55:0)+n3*.12+(h[12].y<h[0].y?.09:0)}
+  best=Math.max(best,s)}return Math.max(0,Math.min(1,best))}
+function drawLive(){
+ hx.clearRect(0,0,600,600);
+ const p=st.prog;
+ // lotus seat
+ const hands=lastHands;let wx=300,wy=560;if(hands.length){wx=hands.reduce((s,h)=>s+h[0].x,0)/hands.length*600;wy=hands.reduce((s,h)=>s+h[0].y,0)/hands.length*600}
+ if(p>0.02){hx.save();hx.translate(wx,Math.min(590,wy+30));hx.scale(p*1.6,p*1.6);for(let i=-4;i<=4;i++){hx.save();hx.rotate(i*17*R);const len=58-Math.abs(i)*5;hx.beginPath();hx.moveTo(0,0);hx.bezierCurveTo(-14,-len*.45*-1,-9,len*.85,0,len);hx.bezierCurveTo(9,len*.85,14,len*.45,0,0);hx.fillStyle='#e2d3b4';hx.strokeStyle='#2e2a24';hx.lineWidth=1.6/(p*1.6);hx.fill();hx.stroke();hx.restore()}hx.restore()}
+ const CON=[[0,1,2,3,4],[0,5,6,7,8],[9,10,11,12],[13,14,15,16],[0,17,18,19,20],[5,9,13,17]];
+ for(const h of hands){const P=h.map(q=>[q.x*600,q.y*600]);
+  // palm fill
+  hx.beginPath();[0,1,5,9,13,17].forEach((i,j)=>j?hx.lineTo(...P[i]):hx.moveTo(...P[i]));hx.closePath();
+  hx.fillStyle=`rgba(94,140,116,${.12+.78*p})`;hx.fill();
+  hx.strokeStyle='#2e2a24';hx.lineCap='round';hx.lineJoin='round';
+  CON.forEach(c=>{hx.lineWidth=c.length===4&&c[0]===5?2:3.2;hx.beginPath();c.forEach((i,j)=>j?hx.lineTo(...P[i]):hx.moveTo(...P[i]));hx.stroke()});
+  // fingers fill as thick green strokes
+  hx.strokeStyle=`rgba(94,140,116,${.1+.7*p})`;hx.lineWidth=14;[[1,2,3,4],[5,6,7,8],[9,10,11,12],[13,14,15,16],[17,18,19,20]].forEach(c=>{hx.beginPath();c.forEach((i,j)=>j?hx.lineTo(...P[i]):hx.moveTo(...P[i]));hx.stroke()});
+  hx.fillStyle='#b48454';[4,8,12,16,20].forEach(i=>{hx.beginPath();hx.arc(...P[i],3.4,0,Math.PI*2);hx.fill()})}
+ if(!hands.length&&!simHold){hx.fillStyle='rgba(107,95,78,.8)';hx.font='16px "Noto Serif SC",serif';hx.textAlign='center';hx.fillText(camOK?'把手伸到镜头前':'',300,40)}
+}
+
+/* ---------- flow ---------- */
+const $=id=>document.getElementById(id);
+function setSteps(){[...$('steps').children].forEach((li,i)=>li.classList.toggle('on',i===st.step))}
+function seals(){$('seals').innerHTML=KEYS.map(k=>`<b class="${st.done.includes(k)?'on':''}" title="${M[k].n}">${M[k].k}</b>`).join('')}
+$('chips').innerHTML=KEYS.map(k=>`<button data-k="${k}" title="${M[k].n}">${M[k].k}</button>`).join('');
+$('chips').onclick=e=>{const k=e.target.dataset.k;if(k){st.text='';toMudra(k)}};
+$('go').onclick=()=>{const v=$('q').value.trim();st.text=v;toMudra(KEYS.find(k=>KW[k].test(v))||'vitarka')};
+$('q').addEventListener('keydown',e=>{if(e.key==='Enter')$('go').click()});
+$('free').onclick=()=>{st.text='';const pool=['abhaya','varada','vitarka'];toMudra(pool[Math.floor(Math.random()*pool.length)])};
+$('back').onclick=()=>toAsk();$('again').onclick=()=>toAsk();
+$('toM').onclick=()=>{st.mode=0};
+function toAsk(){st.step=0;st.key=null;st.prog=0;st.mode=0;st.blow=false;st.sand=[];$('ask').classList.remove('hidden');$('mud').classList.add('hidden');$('see').classList.add('hidden');$('legend').classList.remove('hidden');setSteps()}
+function toMudra(k){st.step=1;st.key=k;st.prog=0;st.mode=0;const m=M[k];
+ $('mname').textContent=m.n;$('msk').textContent=m.sk;$('mmean').textContent=m.mean;$('mtag').textContent=m.n;
+ $('tsvg').innerHTML=m.hands.map(handSVG).join('');
+ $('hint').textContent=k==='dhyana'?'双手仰掌放在胸前偏下，两个拇指尖轻轻相触，保持三次呼吸。':'照着淡墨的手摆好，保持三次呼吸。';
+ $('ask').classList.add('hidden');$('see').classList.add('hidden');$('mud').classList.remove('hidden');$('legend').classList.add('hidden');
+ st.sand=[];st.blow=false;blowText(st.text);setSteps();initCam()}
+function toSee(){st.step=2;st.mode=1;st.blow=true;if(!st.done.includes(st.key))st.done.push(st.key);seals();
+ const m=M[st.key],n=labCount[st.key];
+ $('stitle').textContent=`${n} 尊造像和你结着同一个${m.n}`;
+ $('sdesc').innerHTML=`沙粒按年代（横轴）和地区（纵向）铺开，一共 ${G.length.toLocaleString()} 件 Met 佛教藏品。亮起的 ${n} 件，是标题里写明${m.n}的造像；更多造像也结着这个印，只是还没被标注出来。朱红一点是你。把鼠标移到沙粒上看藏品，点击打开 Met 页面。`;
+ $('mud').classList.add('hidden');$('see').classList.remove('hidden');setSteps()}
+
+let lastT=performance.now();
+function tick(now){const dt=Math.min(.05,(now-lastT)/1000);lastT=now;
+ if(st.step===1){const s=simHold?1:matchScore(st.key,lastHands);$('score').firstElementChild.style.width=(s*100)+'%';
+  const ok=s>=.8;st.prog=Math.max(0,Math.min(1,st.prog+(ok?dt/4.5:-dt/3)));
+  $('breath').textContent=['','一息','二息','三息'][Math.min(3,Math.ceil(st.prog*3-.001))]||'';
+  if(st.prog>=1)toSee();drawLive()}
+ if(st.step===2&&camOK&&st.mode===1&&performance.now()-lastSeen>6000&&lastSeen>0){} // 手离开后保持在时间轴，用户可点"散回坛城"
+ requestAnimationFrame(tick)}
+const sim=$('sim');sim.addEventListener('pointerdown',e=>{e.preventDefault();simHold=true});['pointerup','pointerleave','pointercancel'].forEach(ev=>sim.addEventListener(ev,()=>simHold=false));
+addEventListener('keydown',e=>{if(e.code==='Space'&&st.step===1&&document.activeElement.tagName!=='INPUT'){e.preventDefault();simHold=true}});
+addEventListener('keyup',e=>{if(e.code==='Space')simHold=false});
+
+size();seals();setSteps();requestAnimationFrame(frame);requestAnimationFrame(tick);
+</script>
+</body>
+</html>
