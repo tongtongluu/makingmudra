@@ -473,7 +473,7 @@ function frame(now){
  drawDepth(fdt,1-p*.6);
  drawMandalaGuides((1-p*2.5)*(1-.82*st.ghost));
  const tlA=clamp((p-.55)/.3);drawTimelineGuides(tlA);drawRoute(going?clamp((p-.35)/.55):tlA);
- const spinT=st.rev?Math.PI*2:(st.spin>Math.PI?Math.PI*2:0);st.spin+=(spinT-st.spin)*Math.min(1,fdt*2.4);if(!st.rev&&Math.abs(st.spin-Math.PI*2)<.002)st.spin=0;
+ st.spin=0; // 不做快速旋转：外圈只按 st.idle 慢慢转
  const rot=0,key=st.key,hk=ease(clamp(hovA));
  const glowA=st.resp&&key?clamp((performance.now()-st.resp)/1400):st.step>=1&&key?Math.min(1,st.prog*1.2+(st.step>=2?1:0)):0;
  const ca=Math.cos(rot),sa=Math.sin(rot);
@@ -657,7 +657,7 @@ function buildHands(){
 }
 function drawHoverHand(p){
  const g=st.hover,on=g&&p<.05&&!st.big&&st.step===0;if(on){hovKey=g.labs[0]||'none';hovLab=!!g.labs[0];hovG=g}
- hovA+=((on?1:0)-hovA)*.14;if(hovA<.01||!hovKey||!HANDIMG[hovKey])return;
+ hovA+=((on?1:0)-hovA)*(on?.45:.2);/* 出现要快，消失稍慢 */if(hovA<.01||!hovKey||!HANDIMG[hovKey])return;
  const a=ease(clamp(hovA)),r=C.S*.8,s=C.S*1.7*(.9+.1*a);cx.save();cx.globalAlpha=a;
  // 中央一块深色圆，把底下的沙粒压暗，手才读得清
  const bg=cx.createRadialGradient(C.x,C.y,0,C.x,C.y,r);bg.addColorStop(0,'rgba(14,13,12,.97)');bg.addColorStop(.8,'rgba(14,13,12,.9)');bg.addColorStop(1,'rgba(14,13,12,0)');cx.fillStyle=bg;cx.beginPath();cx.arc(C.x,C.y,r,0,Math.PI*2);cx.fill();
