@@ -125,7 +125,8 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--red);outline-of
 #legbtn{font-size:12px;min-height:30px;padding:0 14px;color:var(--ink);float:right}
 #legbody{border-radius:18px;padding:14px 16px;font-size:12px}
 #legbody .credit{margin:10px 0 0;font-size:10.5px;line-height:1.45;color:#7d776e}
-#seals{top:18px;right:24px}#seals b{font-size:12px;border-radius:999px;padding:3px 10px;font-weight:500}
+#seals{top:18px;right:24px}
+#ask .opts[hidden]{display:none}body.home #seals,body.home #legend,body.home #tip{display:none!important}#seals b{font-size:12px;border-radius:999px;padding:3px 10px;font-weight:500}
 #card{border-radius:14px;color:var(--ink)}#card img{border-radius:8px}
 #tip{border-radius:8px;color:var(--ink)}
 #status{right:auto;left:24px;bottom:24px;font-size:11.5px}
@@ -136,7 +137,6 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--red);outline-of
 </head>
 <body>
 <canvas id="c"></canvas>
-<div class="mark">Making Mudra · 结印<span>1,547 件 Met 佛教藏品的沙坛城 · a sand mandala of Buddhist objects at The Met</span></div>
 <header><h1 class="hf">问心 · 结印 · 见众</h1><div class="en">a sand mandala of 1,500 Buddhist objects at The Met</div>
 <ol id="steps"><li><b>① 问心 <i class="e" style="display:inline">Ask</i></b><span>写一句心事</span><span class="e">Write a worry</span></li><li><b>② 结印 <i class="e" style="display:inline">Form</i></b><span>照着摆手势</span><span class="e">Copy the gesture</span></li><li><b>③ 见众 <i class="e" style="display:inline">Behold</i></b><span>看同一手印的造像</span><span class="e">Meet the statues that share it</span></li></ol></header>
 <div id="announce"><div class="hf" id="an1"></div><div id="an2"></div></div>
@@ -145,9 +145,8 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--red);outline-of
 
 <div id="ask">
   <div class="q">今天心里装着什么？<span>What is on your mind today?</span></div>
-  <form class="bar" id="askf"><input type="text" id="q" maxlength="30" placeholder="写一句心事，或者直接伸手 · Write a worry" aria-label="心事 · your worry" autocomplete="off"><button type="submit" class="go" id="go" aria-label="交给图卷 · Offer it">↑</button></form>
-  <div class="opts"><span class="lab">心事签 Slips</span><span class="row chips" id="chips"></span><button type="button" id="free" class="link">不写，直接伸手 · Just raise my hand</button></div>
-  <p class="note">只留在这台电脑上，结印后会像沙一样散去 · Nothing leaves this computer</p>
+  <form class="bar" id="askf"><input type="text" id="q" maxlength="30" placeholder="今天心里装着什么？" aria-label="心事 · your worry" autocomplete="off"><button type="submit" class="go" id="go" aria-label="交给图卷 · Offer it">↑</button></form>
+  <div class="opts" hidden><span class="row chips" id="chips"></span><button type="button" id="free" class="link"></button></div>
 </div>
 
 <div id="mud" class="panel hidden">
@@ -328,7 +327,8 @@ function grain(g,x,y,r,col,al){
 }
 
 /* ---------- state ---------- */
-const st={spin:0,rev:null,step:0,key:null,text:'',prog:0,mode:0,modeT:0,t0:performance.now(),done:[],sand:[],hover:null,focusX:-1,focusYear:0,lastMouse:0,big:null};
+const PAR={x:0,y:0};
+const st={idle:0,spin:0,rev:null,step:0,key:null,text:'',prog:0,mode:0,modeT:0,t0:performance.now(),done:[],sand:[],hover:null,focusX:-1,focusYear:0,lastMouse:0,big:null};
 const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
 const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
 
@@ -336,11 +336,19 @@ const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
    先用不透明的灰阶渐变画出结构，再逐像素加细磨砂噪点（中间调最强），得到柔和的颗粒质感。只在尺寸变化时重画。 */
 const MAND={cv:null,x:0,y:0,w:0,h:0};
 const PAP=[14,13,12],INKC=[236,231,223];
+// 磨砂：在灰阶上加细噪点，中间调最强，暗部和亮部收一点；边缘保持干净
+function frost(c,sz){
+ const im=c.getImageData(0,0,sz,sz),px=im.data,pr=PAP[0],ir=INKC[0];
+ for(let i=0;i<px.length;i+=4){if(!px[i+3])continue;
+  let t=(pr-px[i])/(pr-ir);const n=(Math.random()+Math.random()+Math.random()-1.5)/1.5;
+  const amp=.05+.21*t*(1-t)*4+.06*t;t=Math.max(0,Math.min(1,t+n*amp));
+  px[i]=pr+(ir-pr)*t;px[i+1]=PAP[1]+(INKC[1]-PAP[1])*t;px[i+2]=PAP[2]+(INKC[2]-PAP[2])*t}
+ c.putImageData(im,0,0)}
 function buildMandala(){
  const R=C.R,S=C.S,Rc=S*Math.SQRT2*1.02,Rl=Rc+R*.075,Rv=Rl+R*.05,Rf0=Rv+R*.012,Rf1=Rv+R*.17;
  Object.assign(C,{Rc,Rl,Rv,Rf1});
  const ext=Math.ceil(Rf1+40),d=DPR,sz=Math.ceil(ext*2*d);
- const o=document.createElement('canvas');o.width=o.height=sz;const c=o.getContext('2d');
+ const o=document.createElement('canvas');o.width=o.height=sz;let c=o.getContext('2d');
  c.setTransform(d,0,0,d,ext*d,ext*d); // 原点 = 坛城中心
  const g2=(t)=>{t=Math.max(0,Math.min(1,t));return `rgb(${PAP.map((p,i)=>Math.round(p+(INKC[i]-p)*t)).join(',')})`};
  const TAU=Math.PI*2;
@@ -366,6 +374,8 @@ function buildMandala(){
   c.beginPath();c.moveTo(Rc*Math.cos(hw),-Rc*Math.sin(hw));c.quadraticCurveTo(Rl*.995,-Rc*Math.sin(hw)*1.05,Rl,0);c.quadraticCurveTo(Rl*.995,Rc*Math.sin(hw)*1.05,Rc*Math.cos(hw),Rc*Math.sin(hw));c.closePath();
   c.fillStyle=g;c.fill();c.restore()}
  circ(Rc,2,1);
+ frost(c,sz);
+ const o2=document.createElement('canvas');o2.width=o2.height=sz;c=o2.getContext('2d');c.setTransform(d,0,0,d,ext*d,ext*d);
  // 4 方城外四角庭院：外深内浅的大块渐变
  c.save();c.beginPath();c.arc(0,0,Rc-1,0,TAU);c.clip();
  const gy=c.createRadialGradient(0,0,S*1.05,0,0,Rc);gy.addColorStop(0,g2(.18));gy.addColorStop(1,g2(.78));c.fillStyle=gy;c.fillRect(-Rc,-Rc,Rc*2,Rc*2);c.restore();
@@ -392,26 +402,16 @@ function buildMandala(){
  const gc=c.createRadialGradient(-r0*.4,-r0*.4,0,0,0,r0);gc.addColorStop(0,g2(.12));gc.addColorStop(1,g2(.5));c.beginPath();c.arc(0,0,r0,0,TAU);c.fillStyle=gc;c.fill();
  c.save();c.beginPath();c.arc(0,0,r0*.62,0,TAU);c.clip();const gm=c.createLinearGradient(-r0*.6,0,r0*.6,0);gm.addColorStop(0,g2(1));gm.addColorStop(1,g2(.7));c.fillStyle=gm;c.fillRect(-r0,-r0,r0*2,r0*2);
  c.beginPath();c.arc(r0*.3,-r0*.12,r0*.56,0,TAU);c.fillStyle=g2(.15);c.fill();c.restore();
- // 磨砂：在灰阶上加细噪点，中间调最强，暗部和亮部收一点；边缘保持干净
- const im=c.getImageData(0,0,sz,sz),px=im.data,pr=PAP[0],ir=INKC[0];
- for(let i=0;i<px.length;i+=4){if(!px[i+3])continue;
-  let t=(pr-px[i])/(pr-ir);const n=(Math.random()+Math.random()+Math.random()-1.5)/1.5;
-  const amp=.05+.21*t*(1-t)*4+.06*t;t=Math.max(0,Math.min(1,t+n*amp));
-  px[i]=pr+(ir-pr)*t;px[i+1]=PAP[1]+(INKC[1]-PAP[1])*t;px[i+2]=PAP[2]+(INKC[2]-PAP[2])*t}
- c.putImageData(im,0,0);
- Object.assign(MAND,{cv:o,x:C.x-ext,y:C.y-ext,w:ext*2,h:ext*2});
+ frost(c,sz);
+ Object.assign(MAND,{cv:o,cv2:o2,x:C.x-ext,y:C.y-ext,w:ext*2,h:ext*2});
 }
 function drawMandalaGuides(a){
  if(a<=0||!MAND.cv)return;cx.save();const hk=ease(clamp(hovA));cx.globalAlpha=a*(1-.45*hk);
- cx.save();cx.translate(C.x,C.y);cx.rotate(st.spin);cx.scale(1+.04*hk,1+.04*hk);cx.drawImage(MAND.cv,MAND.x-C.x,MAND.y-C.y,MAND.w,MAND.h);cx.restore();cx.globalAlpha=a*(1-hk);
- // 年代：写在宫墙左上，避开门楼
- cx.font='11px "PingFang SC","Noto Sans SC",sans-serif';cx.fillStyle='rgba(157,150,140,.95)';cx.textAlign='left';
- [500,1000,1500,2000].forEach(y=>{const s=y===2000?C.S*1.01:yr2r(y)/C.R*C.S;cx.fillText(y,C.x-s+4,C.y-s+12)});
- // 地区：写在火焰圈外
- for(let r=0;r<7;r++){const am=sectorA(r)+Math.PI/7,lr=C.Rf1+26;
-  const lx=C.x+Math.cos(am)*lr,ly=C.y+Math.sin(am)*lr+4;cx.textAlign='center';
-  cx.fillStyle='rgba(236,231,223,.92)';cx.font='600 15px "PingFang SC","Noto Sans SC",sans-serif';cx.lineJoin='round';cx.lineWidth=5;cx.strokeStyle='rgba(14,13,12,.9)';cx.strokeText(REG[r].split(' · ')[0],lx,ly);cx.fillText(REG[r].split(' · ')[0],lx,ly);
-  cx.fillStyle='rgba(157,150,140,.9)';cx.font='12px "SF Pro Text","Helvetica Neue","Noto Sans SC",sans-serif';cx.strokeText(REGE[r].split(' · ')[0],lx,ly+16);cx.fillText(REGE[r].split(' · ')[0],lx,ly+16)}
+ const sc=1+.04*hk,ox=MAND.x-C.x,oy=MAND.y-C.y;
+ cx.save();cx.translate(C.x+PAR.x*5,C.y+PAR.y*5);cx.rotate(st.spin-st.idle*.6);cx.scale(sc,sc);cx.drawImage(MAND.cv,ox,oy,MAND.w,MAND.h);cx.restore();
+ // 方城投在火焰圈上的影子：给"浮起来"的层次
+ cx.save();cx.globalAlpha*=.55;cx.translate(C.x+PAR.x*5+6,C.y+PAR.y*5+10);cx.rotate(st.spin+st.idle);cx.scale(sc,sc);cx.fillStyle='rgba(0,0,0,.55)';cx.filter='blur(14px)';cx.fillRect(-C.S*1.12,-C.S*1.12,C.S*2.24,C.S*2.24);cx.restore();
+ cx.save();cx.translate(C.x+PAR.x*14,C.y+PAR.y*14);cx.rotate(st.spin+st.idle);cx.scale(sc,sc);cx.drawImage(MAND.cv2,ox,oy,MAND.w,MAND.h);cx.restore();cx.globalAlpha=a*(1-hk);
  cx.restore();
 }
 // 传播路线：犍陀罗 → 丝路 → 敦煌 → 朝鲜 → 日本；支线 → 西藏、东南亚
@@ -457,16 +457,20 @@ function frame(now){
  // 1 → timeline over 5s; 0 → mandala over 2.5s
  const target=st.mode;st.modeT=target>st.modeT?Math.min(1,st.modeT+fdt/5):Math.max(0,st.modeT-fdt/2.5);
  const p=st.modeT,going=target===1;
+ if(p<.01&&!st.big)st.idle+=fdt*(Math.PI*2/300);
+ if(document.body.classList.contains('home')!==(st.step===0))document.body.classList.toggle('home',st.step===0);
+ PAR.x+=((mouse.x>=0?(mouse.x-W/2)/(W/2):0)-PAR.x)*.04;PAR.y+=((mouse.y>=0?(mouse.y-H/2)/(H/2):0)-PAR.y)*.04;
  // paper wash: leaves trails while sand is moving
  const moving=p>0&&p<1;cx.globalAlpha=moving?.22:1;cx.fillStyle='#0e0d0c';cx.fillRect(0,0,W,H);cx.globalAlpha=1;
+ drawDepth(fdt,1-p*.6);
  drawMandalaGuides(1-p*2.5);
  const tlA=clamp((p-.55)/.3);drawTimelineGuides(tlA);drawRoute(going?clamp((p-.35)/.55):tlA);
  const spinT=st.rev?Math.PI*2:(st.spin>Math.PI?Math.PI*2:0);st.spin+=(spinT-st.spin)*Math.min(1,fdt*2.4);if(!st.rev&&Math.abs(st.spin-Math.PI*2)<.002)st.spin=0;
- const rot=st.spin,key=st.key,hk=ease(clamp(hovA));
+ const rot=st.spin+st.idle,key=st.key,hk=ease(clamp(hovA));
  const glowA=st.step>=1&&key?Math.min(1,st.prog*1.2+(st.step>=2?1:0)):0;
  const ca=Math.cos(rot),sa=Math.sin(rot);
  for(const g of G){
-  const sp=1+.07*hk*(.6+g.rnd),mx=C.x+((g.mx-C.x)*ca-(g.my-C.y)*sa)*sp,my=C.y+((g.mx-C.x)*sa+(g.my-C.y)*ca)*sp;
+  const sp=1+.07*hk*(.6+g.rnd),mx=C.x+PAR.x*14+((g.mx-C.x)*ca-(g.my-C.y)*sa)*sp,my=C.y+PAR.y*14+((g.mx-C.x)*sa+(g.my-C.y)*ca)*sp;
   let gx,gy;
   if(going&&p<1){
    // phase A: swirl into a vortex
@@ -504,6 +508,27 @@ function frame(now){
  drawSand();
  hoverCheck();
  requestAnimationFrame(frame);
+}
+
+/* ---------- 3D 背景：一条沙的漩涡隧道，慢慢朝你流过来 ---------- */
+const DEEP=[];const ZN=.35,ZF=9;
+function seedDeep(){DEEP.length=0;for(let i=0;i<3000;i++){const ring=Math.random()<.7;
+ DEEP.push({a:Math.random()*Math.PI*2,r:ring?1+Math.random()*.25:1.25+Math.random()*1.6,z:ZN+Math.random()*(ZF-ZN),w:(Math.random()<.5?-1:1)*(.02+Math.random()*.05),acc:Math.random()<.06,b:Math.random()})}}
+seedDeep();
+function drawDepth(fdt,A){
+ if(A<=0)return;const f=Math.min(W,H)*.62,vx=W/2-PAR.x*40,vy=H/2-PAR.y*40,v=.22,rot=st.idle*2;
+ // 远处的回声圈：坛城的轮廓一层层退到深处
+ cx.save();cx.lineWidth=1;
+ for(let k=0;k<7;k++){const z=((k+((st.t0+performance.now())/1000*v*.35)%1)/7)*ZF+ZN,zz=ZF+ZN-z+ZN;const rr=(C.Rf1||C.R)*1.15*(1.6/zz);
+  const al=A*.14*Math.min(1,(zz-ZN)/.8)*Math.min(1,(ZF-zz)/2);if(al<=0)continue;
+  cx.strokeStyle=`rgba(236,231,223,${al})`;cx.beginPath();
+  const px=W/2-PAR.x*40*(1-1/zz),py=H/2-PAR.y*40*(1-1/zz);cx.arc(px,py,rr,0,Math.PI*2);cx.stroke()}
+ for(const d of DEEP){d.z-=fdt*v;d.a+=fdt*d.w;if(d.z<ZN){d.z=ZF;d.a=Math.random()*Math.PI*2}
+  const s=f/d.z,x=vx+Math.cos(d.a+rot)*d.r*s+PAR.x*40*(1/d.z),y=vy+Math.sin(d.a+rot)*d.r*s*.92+PAR.y*40*(1/d.z);
+  if(x<-4||y<-4||x>W+4||y>H+4)continue;
+  const near=1-(d.z-ZN)/(ZF-ZN),al=A*Math.min(1,(ZF-d.z)/1.5)*(.14+.86*near*near)*(.5+.5*d.b),sz=.7+3.6*near*near;
+  cx.globalAlpha=al;cx.fillStyle=d.acc?'#e2573b':'#ece7df';cx.fillRect(x,y,sz,sz)}
+ cx.restore();cx.globalAlpha=1;
 }
 
 /* ---------- worry text → sand ---------- */
@@ -589,7 +614,7 @@ function buildHands(){
   const TAU=Math.PI*2,hs=M[k==='none'?'abhaya':k].hands;
   // 背后的小太阳：一圈尖刺，绕着掌心
   const pc=hs.length>1?[200,262]:[hs[0].x+Math.cos(hs[0].a*R)*70,hs[0].y+Math.sin(hs[0].a*R)*70];
-  if(k!=='none'){const r0=92,N=40;for(let i=0;i<N;i++){const a=i/N*TAU,hw=TAU/N*.42,r1=i%2?r0+30:r0+48;const g=c.createRadialGradient(pc[0],pc[1],r0,pc[0],pc[1],r1);g.addColorStop(0,'rgba(255,255,255,.75)');g.addColorStop(1,'rgba(255,255,255,.12)');
+  if(false){const r0=92,N=40;for(let i=0;i<N;i++){const a=i/N*TAU,hw=TAU/N*.42,r1=i%2?r0+30:r0+48;const g=c.createRadialGradient(pc[0],pc[1],r0,pc[0],pc[1],r1);g.addColorStop(0,'rgba(255,255,255,.75)');g.addColorStop(1,'rgba(255,255,255,.12)');
    c.fillStyle=g;c.beginPath();c.moveTo(pc[0]+Math.cos(a-hw)*r0,pc[1]+Math.sin(a-hw)*r0);c.lineTo(pc[0]+Math.cos(a)*r1,pc[1]+Math.sin(a)*r1);c.lineTo(pc[0]+Math.cos(a+hw)*r0,pc[1]+Math.sin(a+hw)*r0);c.fill()}}
   // 手的剪影：手臂、手掌、指骨（与结印卡片里的手同一套骨架）
   const m=document.createElement('canvas');m.width=m.height=sz;const mc=m.getContext('2d');mc.scale(sc,sc);mc.lineCap='round';mc.lineJoin='round';mc.fillStyle=mc.strokeStyle='#fff';
@@ -616,8 +641,7 @@ function drawHoverHand(p){
  cx.save();cx.beginPath();cx.arc(C.x,C.y,r*.96,0,Math.PI*2);cx.clip();cx.translate(C.x,C.y);cx.rotate(-(1-a)*.5);cx.drawImage(HANDIMG[hovKey],-s/2,-s/2-C.S*.04,s,s);cx.restore();
  // 手印名
  cx.textAlign='center';cx.font='500 14px "PingFang SC","Noto Sans SC",sans-serif';cx.fillStyle=hovLab?'#e2573b':'rgba(157,150,140,.95)';
- const name=hovLab?M[hovKey].n+'  '+M[hovKey].sk:'这件藏品的手印未标注';cx.shadowColor='rgba(14,13,12,1)';cx.shadowBlur=8;cx.fillText(name,C.x,C.y+r*.98);
- cx.font='11px "SF Pro Text","Helvetica Neue","Noto Sans SC",sans-serif';cx.fillStyle='rgba(157,150,140,.9)';cx.fillText(hovLab?'这粒沙的造像结着这个手印':'mudra not labelled for this object',C.x,C.y+r*.98+16);
+ const name=hovLab?M[hovKey].n+'  '+M[hovKey].sk:'';cx.shadowColor='rgba(14,13,12,1)';cx.shadowBlur=8;cx.fillText(name,C.x,C.y+r*.98);
  cx.restore();
 }
 let hovG=null;
@@ -686,19 +710,19 @@ let anT=0;function announce(i){$('an1').textContent=AN[i][0];$('an2').innerHTML=
 function seals(){$('seals').innerHTML=KEYS.map(k=>`<b class="${st.done.includes(k)?'on':''}" title="${M[k].n}">${M[k].k}</b>`).join('')}
 $('chips').innerHTML=KEYS.map(k=>`<button data-k="${k}" title="${M[k].n}">${M[k].k}</button>`).join('');
 $('chips').onclick=e=>{const k=e.target.dataset.k;if(k){st.text='';toMudra(k)}};
-$('go').onclick=()=>{const v=$('q').value.trim();st.text=v;toMudra(KEYS.find(k=>KW[k].test(v))||'vitarka')};
+$('go').onclick=()=>{const v=$('q').value.trim();st.text=v;if(!v)return $('free').onclick();toMudra(KEYS.find(k=>KW[k].test(v))||'vitarka')};
 $('free').onclick=()=>{st.text='';const pool=['abhaya','varada','vitarka'];toMudra(pool[Math.floor(Math.random()*pool.length)])};
 $('back').onclick=()=>toAsk();$('again').onclick=()=>toAsk();
 $('toM').onclick=()=>{st.mode=0;closeBig()};
 document.querySelectorAll('.camb').forEach(b=>b.onclick=()=>{if(camOK)stopCam();else initCam()});
-function toAsk(){stopCam();closeBig();NICHES=[];st.focusX=-1;announce(0);st.step=0;st.key=null;st.prog=0;st.mode=0;st.blow=false;st.sand=[];$('ask').classList.remove('hidden');$('mud').classList.add('hidden');$('see').classList.add('hidden');$('legend').classList.remove('hidden');setSteps()}
+function toAsk(){stopCam();closeBig();NICHES=[];st.focusX=-1;announce(0);st.step=0;st.key=null;st.prog=0;st.mode=0;st.blow=false;st.sand=[];$('ask').classList.remove('hidden');$('mud').classList.add('hidden');$('see').classList.add('hidden');$('legend').classList.add('hidden');setSteps()}
 function toMudra(k){st.step=1;st.key=k;st.prog=0;st.mode=0;const m=M[k];
  $('mname').textContent=m.n;$('msk').textContent=m.sk;$('mmean').textContent=m.mean;$('mmeanE').textContent=m.en;$('mtag').textContent=m.n;
  $('tsvg').innerHTML=m.hands.map(handSVG).join('');
  $('hint').innerHTML=k==='dhyana'?'双手仰掌放在胸前偏下，两个拇指尖轻轻相触，保持三次呼吸。<span class="e">Rest both hands palms up below your chest, thumb tips touching, and hold for three breaths.</span>':'照着淡墨的手摆好，保持三次呼吸。<span class="e">Match the ink hand and hold for three breaths.</span>';
  $('ask').classList.add('hidden');$('see').classList.add('hidden');$('mud').classList.remove('hidden');$('legend').classList.add('hidden');
  st.sand=[];st.blow=false;blowText(st.text);setSteps();announce(1);initCam()}
-function toSee(){st.step=2;st.mode=1;st.blow=true;if(!st.done.includes(st.key))st.done.push(st.key);seals();buildNiches(st.key);st.focusX=-1;
+function toSee(){st.step=2;$('legend').classList.remove('hidden');st.mode=1;st.blow=true;if(!st.done.includes(st.key))st.done.push(st.key);seals();buildNiches(st.key);st.focusX=-1;
  const m=M[st.key],n=labCount[st.key];announce(2);
  $('stitle').textContent=`${n} 尊造像和你结着同一个${m.n}`;$('stitleE').textContent=`${n} statues form the same ${m.sk} as you`;
  $('sdesc').innerHTML=`<b>手左右移动</b>（或移动鼠标）沿时间轴推过去，靠近的造像会放大；<b>拇指食指一捏</b>（或点击）看大图，<b>张开手掌</b>关掉。下方每粒沙是一件 Met 佛教藏品，共 ${G.length.toLocaleString()} 件。<span class="e">Move your hand (or mouse) left and right to travel the timeline; nearby statues grow. Pinch (or click) to see one up close, open your palm to close. Each grain below is one of ${G.length.toLocaleString()} Buddhist objects at The Met.</span>`;
