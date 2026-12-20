@@ -439,8 +439,7 @@ function buildMandala(){
   c.beginPath();c.moveTo(ca*S*.16*k,sa*S*.16*k);c.lineTo(ca*S*k,sa*S*k);c.lineWidth=1;c.strokeStyle=g2(.25);c.stroke()}
  // 9 中心：小太阳 + 一弯新月
  const r0=S*.085,r1=S*.14;
- // 只留一圈细环，不再画尖刺（外圈已经有火焰）
- c.beginPath();c.arc(0,0,r0*1.32,0,TAU);c.lineWidth=Math.max(1,S*.006);c.strokeStyle=g2(.7);c.stroke();
+
  const gc=c.createRadialGradient(-r0*.4,-r0*.4,0,0,0,r0);gc.addColorStop(0,g2(.12));gc.addColorStop(1,g2(.5));c.beginPath();c.arc(0,0,r0,0,TAU);c.fillStyle=gc;c.fill();
  c.save();c.beginPath();c.arc(0,0,r0*.62,0,TAU);c.clip();const gm=c.createLinearGradient(-r0*.6,0,r0*.6,0);gm.addColorStop(0,g2(1));gm.addColorStop(1,g2(.7));c.fillStyle=gm;c.fillRect(-r0,-r0,r0*2,r0*2);
  c.beginPath();c.arc(r0*.3,-r0*.12,r0*.56,0,TAU);c.fillStyle=g2(.15);c.fill();c.restore();
