@@ -7,10 +7,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@400;600&family=Cormorant+Garamond:ital@1&display=swap" rel="stylesheet">
 <style>
-:root{--paper:#ede2cb;--paper2:#e2d3b4;--ink:#2e2a24;--soft:#6b5f4e;--green:#5e8c74;--jade:#9cbca1;--red:#9c543c;--rust:#843c24;--gold:#b48454;--verm:#c8442c}
+:root{--paper:#ebe6dd;--paper2:#ddd6ca;--ink:#1e1c1a;--soft:#625c54;--green:#c4432b;--jade:#a39b90;--red:#c4432b;--rust:#8e2f1e;--gold:#8a8379;--verm:#c4432b}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;background:var(--paper);color:var(--ink);font:16px/1.7 "Noto Serif SC","Songti SC",serif;overflow:hidden}
-body::after{content:"";position:fixed;inset:0;pointer-events:none;opacity:.32;mix-blend-mode:multiply;z-index:5;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .36 0 0 0 0 .25 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;opacity:.32;mix-blend-mode:multiply;z-index:5;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .36 0 0 0 0 .34 0 0 0 0 .32 0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
 canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
 .hf{font-family:"Ma Shan Zheng",serif;font-weight:400}
 .en{font-family:"Cormorant Garamond",serif;font-style:italic;color:var(--soft)}
@@ -18,7 +18,7 @@ header{position:fixed;left:28px;top:20px;z-index:6;pointer-events:none}
 header h1{margin:0;font-size:clamp(30px,3.4vw,46px);line-height:1}
 header .en{font-size:17px}
 #steps{display:flex;gap:8px;margin-top:12px;padding:0;list-style:none;font-size:13px;color:var(--soft)}
-#steps li{padding:4px 12px;border:1px solid rgba(46,42,36,.25);background:rgba(237,226,203,.97);display:flex;flex-direction:column;line-height:1.35}#steps li:not(.on):not(.done)>*{opacity:.55}
+#steps li{padding:4px 12px;border:1px solid rgba(30,28,26,.25);background:rgba(235,230,221,.97);display:flex;flex-direction:column;line-height:1.35}#steps li:not(.on):not(.done)>*{opacity:.55}
 .e{display:block;font-family:"Cormorant Garamond",serif;font-style:italic;color:var(--soft);font-size:.92em;line-height:1.3}
 #steps li b{font-size:15px;color:var(--ink);font-weight:600}
 #steps li.on{border-color:var(--red);opacity:1;box-shadow:inset 0 -3px 0 var(--red)}
@@ -27,46 +27,50 @@ header .en{font-size:17px}
 #announce.on{opacity:1}
 #an1{font-size:clamp(48px,7vw,92px);line-height:1;color:var(--ink);text-shadow:0 0 30px var(--paper),0 0 12px var(--paper)}
 #an2{font-size:20px;color:var(--red);margin-top:10px;text-shadow:0 0 12px var(--paper)}
-#big{position:fixed;inset:0;z-index:9;background:rgba(46,42,36,.55);display:flex;align-items:center;justify-content:center}
+#big{position:fixed;inset:0;z-index:9;background:rgba(30,28,26,.55);display:flex;align-items:center;justify-content:center}
 #big .bx{background:var(--paper);border:1px solid var(--ink);padding:16px;max-width:min(820px,92vw);display:flex;gap:18px;align-items:flex-start;box-shadow:0 30px 60px -30px #000}
 #big img{max-height:72vh;max-width:56vw;object-fit:contain;background:var(--paper2);border-radius:160px 160px 4px 4px;border:2px solid var(--gold)}
 #big .bt{display:flex;gap:12px;max-width:260px}
 #big .vt{writing-mode:vertical-rl;font-family:"Ma Shan Zheng",serif;font-size:26px;color:var(--red);border-right:2px solid var(--red);padding-right:6px;letter-spacing:.15em}
 #big b{font-size:17px;line-height:1.4}
 #big a{color:var(--red)}
-.panel{position:fixed;z-index:6;background:rgba(226,211,180,.92);border:1px solid var(--ink);padding:22px 24px;max-width:400px;box-shadow:0 18px 40px -26px #4a3520}
+.panel{position:fixed;z-index:6;background:rgba(221,214,202,.92);border:1px solid var(--ink);padding:22px 24px;max-width:400px;box-shadow:0 18px 40px -26px #2a2622}
 #ask{right:32px;top:50%;transform:translateY(-50%)}
 #ask .big{font-size:34px;line-height:1.1;margin-bottom:8px}
 input[type=text]{font:inherit;width:100%;min-height:44px;padding:0 12px;border:1px solid var(--ink);background:var(--paper);color:var(--ink);border-radius:2px}
 button{font:inherit;font-size:15px;min-height:42px;padding:0 16px;border:1px solid var(--ink);background:transparent;color:var(--ink);border-radius:2px;cursor:pointer}
-button:hover{background:rgba(94,140,116,.15)}
+button:hover{background:rgba(196,67,43,.15)}
 button.pri{background:var(--ink);color:var(--paper)}
 button:focus-visible,input:focus-visible{outline:2px solid var(--red);outline-offset:2px}
 .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .chips button{font-family:"Ma Shan Zheng",serif;font-size:22px;min-width:52px}
 .cap{font-size:13px;color:var(--soft);line-height:1.55}
 #mud{right:32px;top:50%;transform:translateY(-50%);width:min(420px,40vw);padding:18px}
-#stage{position:relative;width:100%;aspect-ratio:1/1;background:var(--paper);border:1px solid rgba(46,42,36,.35);overflow:hidden}
+#stage{position:relative;width:100%;aspect-ratio:1/1;background:var(--paper);border:1px solid rgba(30,28,26,.35);overflow:hidden}
 #stage svg,#stage canvas{position:absolute;inset:0;width:100%;height:100%}
 #tsvg{opacity:.32}
 #vid{display:none;position:absolute;right:8px;bottom:8px;width:28%;transform:scaleX(-1);filter:sepia(.7) contrast(.9);opacity:.55;border:1px solid var(--ink)}
 .tag{position:absolute;left:10px;top:10px;writing-mode:vertical-rl;letter-spacing:.2em;color:var(--red);border-right:1px solid var(--red);padding-right:6px;font-size:16px}
 #mud .big{font-size:36px;line-height:1}
 #breath{font-family:"Ma Shan Zheng",serif;font-size:24px;color:var(--green);min-height:1.3em}
-#score{height:6px;background:rgba(46,42,36,.12);margin:6px 0 2px}
+#score{height:6px;background:rgba(30,28,26,.12);margin:6px 0 2px}
 #score i{display:block;height:100%;width:0;background:var(--green);transition:width .1s}
 #see{right:28px;top:70px;max-width:430px;padding:12px 16px}
 #see .big{font-size:24px;line-height:1.15}
-#legend{position:fixed;left:28px;bottom:22px;z-index:6;font-size:12.5px;color:var(--soft);max-width:420px}
+#legend{position:fixed;left:28px;bottom:22px;z-index:7;font-size:12px;line-height:1.6;color:var(--soft);max-width:300px}
+#legbtn{font-size:13px;min-height:34px;padding:0 12px;background:rgba(235,230,221,.94)}
+#legbody{display:none;margin-bottom:8px;background:rgba(235,230,221,.96);border:1px solid var(--ink);padding:12px 14px;box-shadow:0 18px 40px -26px #2a2622}
+#legend.open #legbody,#legend:hover #legbody,#legend:focus-within #legbody{display:block}
+#legend .e{margin-bottom:6px}
 #legend b{color:var(--ink);font-weight:600}
 .sw{display:inline-block;width:9px;height:9px;border-radius:50%;margin:0 3px 0 10px;vertical-align:middle}
 #seals{position:fixed;right:28px;top:22px;z-index:6;display:flex;gap:6px}
 #seals b{font-family:"Ma Shan Zheng",serif;font-weight:400;font-size:18px;padding:2px 7px;border-radius:2px;border:1px dashed var(--soft);color:var(--soft)}
-#seals b.on{background:var(--rust);color:#f3e6cc;border:1px solid var(--rust)}
-#card{position:fixed;z-index:7;width:230px;background:var(--paper);border:1px solid var(--ink);padding:8px;pointer-events:none;display:none;box-shadow:0 14px 30px -18px #4a3520}
+#seals b.on{background:var(--rust);color:#f3efe8;border:1px solid var(--rust)}
+#card{position:fixed;z-index:7;width:230px;background:var(--paper);border:1px solid var(--ink);padding:8px;pointer-events:none;display:none;box-shadow:0 14px 30px -18px #2a2622}
 #card img{width:100%;max-height:220px;object-fit:contain;background:var(--paper2);display:block}
 #card b{display:block;font-size:14px;line-height:1.4;margin-top:6px}
-#tip{position:fixed;z-index:7;font-size:12.5px;background:rgba(237,226,203,.95);border:1px solid rgba(46,42,36,.4);padding:2px 8px;pointer-events:none;display:none}
+#tip{position:fixed;z-index:7;font-size:12.5px;background:rgba(235,230,221,.95);border:1px solid rgba(30,28,26,.4);padding:2px 8px;pointer-events:none;display:none}
 #status{position:fixed;right:28px;bottom:34px;z-index:6;font-size:12.5px;color:var(--soft)}
 .hidden{display:none!important}
 footer{position:fixed;right:28px;bottom:2px;font-size:11px;line-height:1.4;color:var(--soft);z-index:6;text-align:right}
@@ -106,8 +110,8 @@ footer{position:fixed;right:28px;bottom:2px;font-size:11px;line-height:1.4;color
   <div class="row"><button class="pri" id="again">再结一个印 · Again</button><button id="toM">散回坛城 · Scatter</button><button class="camb">关闭摄像头 · Camera off</button></div>
 </div>
 
-<div id="legend"><b>沙坛城读法</b>：每一粒沙是 Met 的一件佛教藏品（共 <span id="nall"></span> 件）。扇区是地区，越靠外年代越晚，金圈分别是公元 500 / 1000 / 1500 / 2000 年。<span class="e">How to read the mandala: each grain is one Buddhist object at The Met. Sectors are regions; the further out, the later the date. Gold rings mark 500, 1000, 1500 and 2000 CE.</span>
-形状 = 尊像：● 佛　❀ 菩萨　💧 观音　■ 罗汉弟子　◆ 曼荼罗　· 其他<span class="e">Shape = figure: ● Buddha　❀ bodhisattva　💧 Guanyin　■ arhat / disciple　◆ mandala　· other</span>质感 = 材质：实心粗颗粒是雕塑，带圈半透明是绘画<span class="e">Texture = medium: solid grains are sculpture, translucent rings are painting</span></div>
+<div id="legend"><div id="legbody"><b>沙坛城读法</b>：每一粒沙是 Met 的一件佛教藏品（共 <span id="nall"></span> 件）。扇区是地区，越靠外年代越晚，方城里的四道宫墙分别是公元 500 / 1000 / 1500 / 2000 年。<span class="e">How to read the mandala: each grain is one Buddhist object at The Met. Sectors are regions; the further out, the later the date. The four palace walls mark 500, 1000, 1500 and 2000 CE.</span>
+形状 = 尊像：● 佛　❀ 菩萨　💧 观音　■ 罗汉弟子　◆ 曼荼罗　· 其他<span class="e">Shape = figure: ● Buddha　❀ bodhisattva　💧 Guanyin　■ arhat / disciple　◆ mandala　· other</span>质感 = 材质：实心粗颗粒是雕塑，带圈半透明是绘画<span class="e">Texture = medium: solid grains are sculpture, translucent rings are painting</span></div><button id="legbtn" aria-expanded="false">读法 · How to read</button></div>
 <div id="card"><img id="cimg" alt=""><b id="ctitle"></b><span class="cap" id="cmeta"></span></div>
 <div id="tip"></div>
 <div id="status"></div>
@@ -162,7 +166,7 @@ const REG=['南亚 · 犍陀罗','丝路 · 新疆中亚','中国 · 敦煌与�
 const REGE=['South Asia · Gandhara','Silk Road · Central Asia','China · Dunhuang','Korea','Japan','Tibet · Himalaya','Southeast Asia'];
 // 传播顺序：南亚 → 丝路 → 中国 → 朝鲜 → 日本；另两支：东南亚、西藏
 const LANE=[0,1,2,3,4,5,6];
-const DCOL={B:'#5e8c74',P:'#9cbca1',G:'#9c543c',A:'#b48454',M:'#843c24',O:'#8a7d68'};
+const DCOL={B:'#1e1c1a',P:'#4d4843',G:'#2f2c29',A:'#6b655d',M:'#141210',O:'#8a8379'};
 const DZH={B:'佛 Buddha',P:'菩萨 Bodhisattva',G:'观音 Guanyin',A:'罗汉弟子 Arhat',M:'曼荼罗 Mandala',O:'其他 Other'};
 const DH=[[366,'北凉'],[439,'北魏'],[535,'西魏'],[557,'北周'],[581,'隋'],[618,'初唐'],[705,'盛唐'],[781,'中唐'],[848,'晚唐'],[907,'五代'],[960,'宋'],[1036,'西夏'],[1227,'元'],[1368,'']];
 const M={
@@ -186,28 +190,30 @@ const labCount={};KEYS.forEach(k=>labCount[k]=G.filter(g=>g.labs.includes(k)).le
 const cv=document.getElementById('c'),cx=cv.getContext('2d');let W=0,H=0,DPR=1;
 function size(){DPR=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;cx.setTransform(DPR,0,0,DPR,0,0);layout()}
 const Y0=-50,Y1=2030;
-let C={x:0,y:0,R:0},TL={x0:0,x1:0,y0:0,lh:0},WALL={y0:0,y1:0};
+let C={x:0,y:0,R:0,S:0},TL={x0:0,x1:0,y0:0,lh:0},WALL={y0:0,y1:0};
 function yr2r(y){return C.R*(.16+.84*Math.max(0,Math.min(1,(y-Y0)/(Y1-Y0))))}
-function sectorA(r){return -Math.PI/2+r*(Math.PI*2/7)}
+function sectorA(r){return -Math.PI/2-Math.PI/7+r*(Math.PI*2/7)}
 function tx(y){return TL.x0+(TL.x1-TL.x0)*(y-Y0)/(Y1-Y0)}
 function laneY(r){return TL.y0+TL.lh*(r+.5)}
 function layout(){
  const side=W>820?Math.min(W*.42,460):0;
- C.x=(W-side)/2+(W>820?40:0);C.y=H*(W>820?.54:.5);C.R=Math.min((W-side)*.38,H*.315);
+ if(W>820){const x0=24,x1=W-side-12;C.x=(x0+x1)/2;C.y=H/2+8;C.R=Math.max(120,Math.min((H/2-58)/1.22,((x1-x0)/2-70)/1.22))}
+ else{C.x=W/2;C.y=H*.5;C.R=Math.min(W*.3,(H*.7-90)/2.5)}
+ C.S=C.R*.64;
  TL.x0=Math.max(150,W*.13);TL.x1=W-60;
  WALL.y0=H*.25;WALL.y1=H*.52;
  TL.y0=H*.55;TL.lh=(H*.33)/7;
  const bins={};
  G.forEach(g=>{
   const a0=sectorA(g.r),span=Math.PI*2/7;
-  g.ma=a0+span*(.06+.88*g.rnd);g.mr=yr2r(g.y)+(g.rnd2-.5)*C.R*.035;
-  g.mx=C.x+Math.cos(g.ma)*g.mr;g.my=C.y+Math.sin(g.ma)*g.mr;
+  g.ma=a0+span*(.06+.88*g.rnd);const f=yr2r(g.y)/C.R+(g.rnd2-.5)*.035,ca=Math.cos(g.ma),sa=Math.sin(g.ma),sq=1/Math.max(Math.abs(ca),Math.abs(sa));
+  g.mx=C.x+ca*f*sq*C.S;g.my=C.y+sa*f*sq*C.S;g.mr=Math.hypot(g.mx-C.x,g.my-C.y);
   const key=g.r+'_'+Math.round(g.y/12);const k=bins[key]=(bins[key]||0)+1;
   const off=(k%2?1:-1)*Math.ceil((k-1)/2)*2.6;const lim=TL.lh*.44;const wrap=Math.floor(Math.abs(off)/lim);
   g.tx=tx(g.y)+wrap*2.8*(k%2?1:-1)+(g.rnd3-.5)*2;g.ty=laneY(g.r)+((Math.abs(off)%lim)*Math.sign(off||1));
   if(!g.x){g.x=g.mx;g.yy=g.my}
  });
- layoutWall();
+ layoutWall();buildMandala();
 }
 addEventListener('resize',size);
 
@@ -235,21 +241,21 @@ function drawNiche(n,focusK){
  const w=46*n.s,h=62*n.s;if(w<2)return;const x=n.x,y=n.yy;
  cx.save();cx.globalAlpha=Math.min(1,n.appear)*(n.hit?1:.75);
  // link line down to its grain on the lane
- if(n.hit&&n.g){cx.strokeStyle='rgba(180,132,84,.55)';cx.lineWidth=1;cx.beginPath();cx.moveTo(x,y+h/2);cx.lineTo(n.g.x,n.g.yy);cx.stroke()}
- cx.fillStyle='#e2d3b4';arch(cx,x,y,w+8,h+8);cx.fill();
- cx.save();arch(cx,x,y,w,h);cx.clip();cx.fillStyle='#d8c7a5';cx.fillRect(x-w,y-h,w*2,h*2);
+ if(n.hit&&n.g){cx.strokeStyle='rgba(30,28,26,.55)';cx.lineWidth=1;cx.beginPath();cx.moveTo(x,y+h/2);cx.lineTo(n.g.x,n.g.yy);cx.stroke()}
+ cx.fillStyle='#ddd6ca';arch(cx,x,y,w+8,h+8);cx.fill();
+ cx.save();arch(cx,x,y,w,h);cx.clip();cx.fillStyle='#d2cabd';cx.fillRect(x-w,y-h,w*2,h*2);
  const im=getImg(n.img);if(im.complete&&im.naturalWidth){const sc=Math.max(w/im.naturalWidth,h/im.naturalHeight);const iw=im.naturalWidth*sc,ih=im.naturalHeight*sc;
   if(!n.hit)cx.filter='sepia(.8) saturate(.6)';cx.drawImage(im,x-iw/2,y-ih/2,iw,ih);cx.filter='none'}
  cx.restore();
- cx.strokeStyle=n.hit?'#2e2a24':'rgba(46,42,36,.5)';cx.lineWidth=n.hit?1.6:1;arch(cx,x,y,w+8,h+8);cx.stroke();
- if(n.hit){cx.strokeStyle='#b48454';cx.lineWidth=1;arch(cx,x,y,w+3,h+3);cx.stroke();
+ cx.strokeStyle=n.hit?'#1e1c1a':'rgba(30,28,26,.5)';cx.lineWidth=n.hit?1.6:1;arch(cx,x,y,w+8,h+8);cx.stroke();
+ if(n.hit){cx.strokeStyle='#8a8379';cx.lineWidth=1;arch(cx,x,y,w+3,h+3);cx.stroke();
   // lotus base
-  cx.fillStyle='#9c543c';cx.globalAlpha*=.75;for(let i=-2;i<=2;i++){cx.beginPath();cx.ellipse(x+i*w*.16,y+h/2+6,w*.1,4*Math.max(1,n.s*.6),0,0,Math.PI*2);cx.fill()}}
+  cx.fillStyle='#c4432b';cx.globalAlpha*=.75;for(let i=-2;i<=2;i++){cx.beginPath();cx.ellipse(x+i*w*.16,y+h/2+6,w*.1,4*Math.max(1,n.s*.6),0,0,Math.PI*2);cx.fill()}}
  cx.restore();
  if(focusK>.4&&n.hit){ // vertical label
-  cx.save();cx.globalAlpha=Math.min(1,(focusK-.4)*2);const lx=x+w/2+16,ly=y-h/2;cx.strokeStyle='#9c543c';cx.lineWidth=1.5;cx.beginPath();cx.moveTo(lx-6,ly);cx.lineTo(lx-6,ly+Math.min(h,240));cx.stroke();
-  cx.fillStyle='#9c543c';cx.font='20px "Ma Shan Zheng",serif';const lab=M[st.key].n+' · '+(n.y<0?'前'+(-n.y):n.y)+'年';cx.save();cx.fillStyle='#6b5f4e';cx.font='italic 14px "Cormorant Garamond",serif';cx.translate(lx+22,ly+4);cx.rotate(Math.PI/2);cx.fillText(M[st.key].sk+' · '+(n.y<0?(-n.y)+' BCE':n.y+' CE'),0,0);cx.restore();[...lab].forEach((ch,i)=>cx.fillText(ch,lx,ly+18+i*21));
-  cx.fillStyle='#2e2a24';cx.font='13px "Noto Serif SC",serif';const words=n.title.length>34?n.title.slice(0,34)+'…':n.title;cx.fillText(words,x-w/2,y+h/2+28);cx.fillStyle='#6b5f4e';cx.fillText(n.meta,x-w/2,y+h/2+46);cx.restore()}
+  cx.save();cx.globalAlpha=Math.min(1,(focusK-.4)*2);const lx=x+w/2+16,ly=y-h/2;cx.strokeStyle='#c4432b';cx.lineWidth=1.5;cx.beginPath();cx.moveTo(lx-6,ly);cx.lineTo(lx-6,ly+Math.min(h,240));cx.stroke();
+  cx.fillStyle='#c4432b';cx.font='20px "Ma Shan Zheng",serif';const lab=M[st.key].n+' · '+(n.y<0?'前'+(-n.y):n.y)+'年';cx.save();cx.fillStyle='#625c54';cx.font='italic 14px "Cormorant Garamond",serif';cx.translate(lx+22,ly+4);cx.rotate(Math.PI/2);cx.fillText(M[st.key].sk+' · '+(n.y<0?(-n.y)+' BCE':n.y+' CE'),0,0);cx.restore();[...lab].forEach((ch,i)=>cx.fillText(ch,lx,ly+18+i*21));
+  cx.fillStyle='#1e1c1a';cx.font='13px "Noto Serif SC",serif';const words=n.title.length>34?n.title.slice(0,34)+'…':n.title;cx.fillText(words,x-w/2,y+h/2+28);cx.fillStyle='#625c54';cx.fillText(n.meta,x-w/2,y+h/2+46);cx.restore()}
 }
 
 /* ---------- grain shapes (尊像) & textures (材质) ---------- */
@@ -264,7 +270,7 @@ function grain(g,x,y,r,col,al){
   case 'O':cx.beginPath();cx.arc(x,y,r*.6,0,Math.PI*2);break;
   default:cx.beginPath();cx.arc(x,y,r,0,Math.PI*2)}
  if(paint){cx.globalAlpha=al*.45;cx.fill();cx.globalAlpha=al;cx.lineWidth=.7;cx.stroke()}
- else{cx.fill();if(g.c==='s'&&r>1.4){cx.globalAlpha=al*.5;cx.fillStyle='#ede2cb';cx.fillRect(x-r*.3+g.rnd2*r*.4,y-r*.4,.9,.9)}}
+ else{cx.fill();if(g.c==='s'&&r>1.4){cx.globalAlpha=al*.5;cx.fillStyle='#ebe6dd';cx.fillRect(x-r*.3+g.rnd2*r*.4,y-r*.4,.9,.9)}}
 }
 
 /* ---------- state ---------- */
@@ -272,26 +278,93 @@ const st={step:0,key:null,text:'',prog:0,mode:0,modeT:0,t0:performance.now(),don
 const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
 const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
 
+/* ---------- 沙坛城：火焰圈 · 金刚杵圈 · 莲瓣圈 · 四门方城 ----------
+   先用不透明的灰阶渐变画出结构，再逐像素加细磨砂噪点（中间调最强），得到柔和的颗粒质感。只在尺寸变化时重画。 */
+const MAND={cv:null,x:0,y:0,w:0,h:0};
+const PAP=[235,230,221],INKC=[24,22,20];
+function buildMandala(){
+ const R=C.R,S=C.S,Rc=S*Math.SQRT2*1.02,Rl=Rc+R*.075,Rv=Rl+R*.05,Rf0=Rv+R*.012,Rf1=Rv+R*.17;
+ Object.assign(C,{Rc,Rl,Rv,Rf1});
+ const ext=Math.ceil(Rf1+40),d=DPR,sz=Math.ceil(ext*2*d);
+ const o=document.createElement('canvas');o.width=o.height=sz;const c=o.getContext('2d');
+ c.setTransform(d,0,0,d,ext*d,ext*d); // 原点 = 坛城中心
+ const g2=(t)=>{t=Math.max(0,Math.min(1,t));return `rgb(${PAP.map((p,i)=>Math.round(p+(INKC[i]-p)*t)).join(',')})`};
+ const TAU=Math.PI*2;
+ const ring=(r0,r1)=>{c.beginPath();c.arc(0,0,r1,0,TAU);c.arc(0,0,r0,0,TAU,true)};
+ const circ=(r,lw,t)=>{c.beginPath();c.arc(0,0,r,0,TAU);c.lineWidth=lw;c.strokeStyle=g2(t);c.stroke()};
+ // 0 外晕：火焰圈后面一层极淡的喷雾
+ const halo=c.createRadialGradient(0,0,Rv,0,0,Rf1+36);halo.addColorStop(0,g2(.22));halo.addColorStop(1,'rgba(235,230,221,0)');c.fillStyle=halo;c.beginPath();c.arc(0,0,Rf1+36,0,TAU);c.fill();
+ // 1 火焰圈：长短相间的尖刺，根部墨黑、尖部渐淡
+ const N=56;
+ for(let i=0;i<N;i++){const a=i/N*TAU,long=i%2===0,r1=long?Rf1:Rv+R*.105,hw=TAU/N*(long?.6:.48);
+  const g=c.createRadialGradient(0,0,Rf0,0,0,r1);g.addColorStop(0,g2(1));g.addColorStop(.45,g2(.82));g.addColorStop(1,g2(long?.4:.3));
+  c.fillStyle=g;c.beginPath();c.moveTo(Math.cos(a-hw)*Rf0,Math.sin(a-hw)*Rf0);c.lineTo(Math.cos(a)*r1,Math.sin(a)*r1);c.lineTo(Math.cos(a+hw)*Rf0,Math.sin(a+hw)*Rf0);c.closePath();c.fill()}
+ ring(Rv,Rf0+1);c.fillStyle=g2(1);c.fill();
+ // 2 金刚杵圈：中灰渐变底 + 一圈墨色短杵
+ const gv=c.createRadialGradient(0,0,Rl,0,0,Rv);gv.addColorStop(0,g2(.55));gv.addColorStop(1,g2(.85));ring(Rl,Rv);c.fillStyle=gv;c.fill();
+ const NV=Math.round(Rv/6.5);c.fillStyle=g2(1);
+ for(let i=0;i<NV;i++){const a=i/NV*TAU,rm=(Rl+Rv)/2,hl=(Rv-Rl)*.3;c.save();c.rotate(a);c.fillRect(rm-hl,-1.1,hl*2,2.2);c.beginPath();c.arc(rm-hl,0,2,0,TAU);c.arc(rm+hl,0,2,0,TAU);c.fill();c.restore()}
+ // 3 莲瓣圈：每瓣由根部墨色渐变到瓣尖纸色
+ ring(Rc,Rl);c.fillStyle=g2(.08);c.fill();
+ const NP=28;
+ for(let i=0;i<NP;i++){const a=(i+.5)/NP*TAU,hw=TAU/NP*.5;c.save();c.rotate(a);
+  const g=c.createLinearGradient(Rc,0,Rl,0);g.addColorStop(0,g2(.95));g.addColorStop(.55,g2(.55));g.addColorStop(1,g2(.18));
+  c.beginPath();c.moveTo(Rc*Math.cos(hw),-Rc*Math.sin(hw));c.quadraticCurveTo(Rl*.995,-Rc*Math.sin(hw)*1.05,Rl,0);c.quadraticCurveTo(Rl*.995,Rc*Math.sin(hw)*1.05,Rc*Math.cos(hw),Rc*Math.sin(hw));c.closePath();
+  c.fillStyle=g;c.fill();c.restore()}
+ circ(Rc,2,1);
+ // 4 方城外四角庭院：外深内浅的大块渐变
+ c.save();c.beginPath();c.arc(0,0,Rc-1,0,TAU);c.clip();
+ const gy=c.createRadialGradient(0,0,S*1.05,0,0,Rc);gy.addColorStop(0,g2(.18));gy.addColorStop(1,g2(.78));c.fillStyle=gy;c.fillRect(-Rc,-Rc,Rc*2,Rc*2);c.restore();
+ // 5 方城内：中心亮、四壁微暗，好让沙粒（藏品）读得清
+ const gi=c.createRadialGradient(0,0,S*.15,0,0,S*1.4);gi.addColorStop(0,g2(0));gi.addColorStop(1,g2(.2));c.fillStyle=gi;c.fillRect(-S*1.01,-S*1.01,S*2.02,S*2.02);
+ // 6 宫墙外圈 + 四门（T 形门楼），墨黑实体
+ const wall=(s0,s1,fill)=>{c.beginPath();c.rect(-s1,-s1,s1*2,s1*2);c.rect(-s0,-s0,s0*2,s0*2);c.fillStyle=fill;c.fill('evenodd')};
+ const gw=c.createRadialGradient(0,0,S,0,0,S*1.5);gw.addColorStop(0,g2(1));gw.addColorStop(1,g2(.8));
+ wall(S*1.01,S*1.1,gw);
+ for(let q=0;q<4;q++){c.save();c.rotate(q*Math.PI/2);
+  c.beginPath();c.moveTo(-S*.32,-S*1.09);c.lineTo(-S*.32,-S*1.16);c.lineTo(-S*.21,-S*1.16);c.lineTo(-S*.21,-S*1.25);c.lineTo(S*.21,-S*1.25);c.lineTo(S*.21,-S*1.16);c.lineTo(S*.32,-S*1.16);c.lineTo(S*.32,-S*1.09);c.closePath();
+  c.fillStyle=gw;c.fill();
+  // 门洞
+  const gd=c.createLinearGradient(0,-S*1.26,0,-S*1.0);gd.addColorStop(0,g2(.5));gd.addColorStop(1,g2(.12));c.fillStyle=gd;c.fillRect(-S*.09,-S*1.255,S*.18,S*.255);c.restore()}
+ // 7 年代宫墙：500 / 1000 / 1500
+ [500,1000,1500].forEach(y=>{const s=yr2r(y)/C.R*S;c.lineWidth=1.4;c.strokeStyle=g2(.42);c.strokeRect(-s,-s,s*2,s*2)});
+ // 8 扇区分界
+ for(let r=0;r<7;r++){const a=sectorA(r),ca=Math.cos(a),sa=Math.sin(a),k=1/Math.max(Math.abs(ca),Math.abs(sa));
+  c.beginPath();c.moveTo(ca*S*.16*k,sa*S*.16*k);c.lineTo(ca*S*k,sa*S*k);c.lineWidth=1;c.strokeStyle=g2(.25);c.stroke()}
+ // 9 中心：小太阳 + 一弯新月
+ const r0=S*.085,r1=S*.14;
+ for(let i=0;i<24;i++){const a=i/24*TAU,hw=TAU/24*.42,rr=i%2?r1*.88:r1;const g=c.createRadialGradient(0,0,r0,0,0,rr);g.addColorStop(0,g2(1));g.addColorStop(1,g2(.45));
+  c.beginPath();c.moveTo(Math.cos(a-hw)*r0,Math.sin(a-hw)*r0);c.lineTo(Math.cos(a)*rr,Math.sin(a)*rr);c.lineTo(Math.cos(a+hw)*r0,Math.sin(a+hw)*r0);c.fillStyle=g;c.fill()}
+ const gc=c.createRadialGradient(-r0*.4,-r0*.4,0,0,0,r0);gc.addColorStop(0,g2(.12));gc.addColorStop(1,g2(.5));c.beginPath();c.arc(0,0,r0,0,TAU);c.fillStyle=gc;c.fill();
+ c.save();c.beginPath();c.arc(0,0,r0*.62,0,TAU);c.clip();const gm=c.createLinearGradient(-r0*.6,0,r0*.6,0);gm.addColorStop(0,g2(1));gm.addColorStop(1,g2(.7));c.fillStyle=gm;c.fillRect(-r0,-r0,r0*2,r0*2);
+ c.beginPath();c.arc(r0*.3,-r0*.12,r0*.56,0,TAU);c.fillStyle=g2(.15);c.fill();c.restore();
+ // 磨砂：在灰阶上加细噪点，中间调最强，暗部和亮部收一点；边缘保持干净
+ const im=c.getImageData(0,0,sz,sz),px=im.data,pr=PAP[0],ir=INKC[0];
+ for(let i=0;i<px.length;i+=4){if(!px[i+3])continue;
+  let t=(pr-px[i])/(pr-ir);const n=(Math.random()+Math.random()+Math.random()-1.5)/1.5;
+  const amp=.05+.21*t*(1-t)*4+.06*t;t=Math.max(0,Math.min(1,t+n*amp));
+  px[i]=pr+(ir-pr)*t;px[i+1]=PAP[1]+(INKC[1]-PAP[1])*t;px[i+2]=PAP[2]+(INKC[2]-PAP[2])*t}
+ c.putImageData(im,0,0);
+ Object.assign(MAND,{cv:o,x:C.x-ext,y:C.y-ext,w:ext*2,h:ext*2});
+}
 function drawMandalaGuides(a){
- if(a<=0)return;cx.save();cx.globalAlpha=a;
- cx.strokeStyle='rgba(180,132,84,.55)';cx.lineWidth=1;
- [500,1000,1500,2000].forEach(y=>{cx.beginPath();cx.arc(C.x,C.y,yr2r(y),0,Math.PI*2);cx.stroke()});
- cx.font='12px "Noto Serif SC",serif';cx.fillStyle='rgba(107,95,78,.85)';cx.textAlign='center';
- [500,1000,1500,2000].forEach(y=>cx.fillText(y,C.x,C.y-yr2r(y)-3));
- for(let r=0;r<7;r++){const a0=sectorA(r),a1=a0+Math.PI*2/7,am=(a0+a1)/2;
-  cx.strokeStyle='rgba(46,42,36,.28)';cx.beginPath();cx.moveTo(C.x+Math.cos(a0)*C.R*.14,C.y+Math.sin(a0)*C.R*.14);
-  const R2=C.R*1.04;cx.quadraticCurveTo(C.x+Math.cos(a0)*R2*.95,C.y+Math.sin(a0)*R2*.95,C.x+Math.cos(am)*R2*1.07,C.y+Math.sin(am)*R2*1.07);
-  cx.quadraticCurveTo(C.x+Math.cos(a1)*R2*.95,C.y+Math.sin(a1)*R2*.95,C.x+Math.cos(a1)*C.R*.14,C.y+Math.sin(a1)*C.R*.14);cx.stroke();
-  cx.fillStyle='rgba(46,42,36,.8)';cx.font='14px "Noto Serif SC",serif';
-  const lx=C.x+Math.cos(am)*C.R*1.17,ly=C.y+Math.sin(am)*C.R*1.17;cx.fillText(REG[r].split(' · ')[0],lx,ly);cx.fillStyle='rgba(107,95,78,.9)';cx.font='italic 14px "Cormorant Garamond",serif';cx.fillText(REGE[r].split(' · ')[0],lx,ly+16)}
- cx.beginPath();cx.arc(C.x,C.y,C.R*.12,0,Math.PI*2);cx.strokeStyle='rgba(156,84,60,.6)';cx.stroke();
+ if(a<=0||!MAND.cv)return;cx.save();cx.globalAlpha=a;
+ cx.drawImage(MAND.cv,MAND.x,MAND.y,MAND.w,MAND.h);
+ // 年代：写在宫墙左上，避开门楼
+ cx.font='11px "Noto Serif SC",serif';cx.fillStyle='rgba(98,92,84,.95)';cx.textAlign='left';
+ [500,1000,1500,2000].forEach(y=>{const s=y===2000?C.S*1.01:yr2r(y)/C.R*C.S;cx.fillText(y,C.x-s+4,C.y-s+12)});
+ // 地区：写在火焰圈外
+ for(let r=0;r<7;r++){const am=sectorA(r)+Math.PI/7,lr=C.Rf1+26;
+  const lx=C.x+Math.cos(am)*lr,ly=C.y+Math.sin(am)*lr+4;cx.textAlign='center';
+  cx.fillStyle='rgba(30,28,26,.92)';cx.font='600 15px "Noto Serif SC",serif';cx.lineJoin='round';cx.lineWidth=5;cx.strokeStyle='rgba(235,230,221,.9)';cx.strokeText(REG[r].split(' · ')[0],lx,ly);cx.fillText(REG[r].split(' · ')[0],lx,ly);
+  cx.fillStyle='rgba(98,92,84,.9)';cx.font='italic 14px "Cormorant Garamond",serif';cx.strokeText(REGE[r].split(' · ')[0],lx,ly+16);cx.fillText(REGE[r].split(' · ')[0],lx,ly+16)}
  cx.restore();
 }
 // 传播路线：犍陀罗 → 丝路 → 敦煌 → 朝鲜 → 日本；支线 → 西藏、东南亚
 function routePts(){return [[tx(100),laneY(0)],[tx(350),laneY(1)],[tx(450),laneY(2)],[tx(560),laneY(3)],[tx(620),laneY(4)]]}
 function drawRoute(p){
  if(p<=0)return;const P=routePts();cx.save();
- cx.strokeStyle='rgba(94,140,116,.75)';cx.lineWidth=3;cx.lineCap='round';
+ cx.strokeStyle='rgba(196,67,43,.75)';cx.lineWidth=3;cx.lineCap='round';
  const seg=P.length-1,tot=p*seg;cx.beginPath();cx.moveTo(...P[0]);
  for(let i=0;i<seg;i++){const f=clamp(tot-i);if(f<=0)break;const a=P[i],b=P[i+1];const mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2-12;
   // partial quadratic
@@ -299,29 +372,29 @@ function drawRoute(p){
  cx.stroke();
  if(p>.6){cx.globalAlpha=(p-.6)/.4;cx.setLineDash([3,5]);cx.lineWidth=2;cx.beginPath();cx.moveTo(tx(450),laneY(0));cx.quadraticCurveTo(tx(600),laneY(3),tx(650),laneY(5));cx.moveTo(tx(300),laneY(0));cx.quadraticCurveTo(tx(500),laneY(4),tx(550),laneY(6));cx.stroke();cx.setLineDash([])}
  // nodes
- cx.globalAlpha=Math.min(1,p*2);cx.fillStyle='#5e8c74';P.forEach((q,i)=>{if(i<=tot+.01){cx.beginPath();cx.arc(q[0],q[1],4,0,Math.PI*2);cx.fill()}});
+ cx.globalAlpha=Math.min(1,p*2);cx.fillStyle='#c4432b';P.forEach((q,i)=>{if(i<=tot+.01){cx.beginPath();cx.arc(q[0],q[1],4,0,Math.PI*2);cx.fill()}});
  cx.restore();
 }
 function drawTimelineGuides(a){
  if(a<=0)return;cx.save();cx.globalAlpha=a;
- const ly=TL.y0+TL.lh*2;cx.fillStyle='rgba(156,188,161,.18)';cx.fillRect(tx(366),ly,tx(1368)-tx(366),TL.lh);
- cx.strokeStyle='rgba(180,132,84,.7)';cx.lineWidth=1;cx.font='11px "Noto Serif SC",serif';cx.fillStyle='rgba(132,60,36,.9)';cx.textAlign='left';
+ const ly=TL.y0+TL.lh*2;cx.fillStyle='rgba(30,28,26,.06)';cx.fillRect(tx(366),ly,tx(1368)-tx(366),TL.lh);
+ cx.strokeStyle='rgba(30,28,26,.7)';cx.lineWidth=1;cx.font='11px "Noto Serif SC",serif';cx.fillStyle='rgba(142,47,30,.9)';cx.textAlign='left';
  DH.forEach(([y,n])=>{const x=tx(y);cx.beginPath();cx.moveTo(x,ly);cx.lineTo(x,ly+5);cx.stroke();if(n&&/北魏|隋|盛唐|晚唐|宋|元/.test(n))cx.fillText(n,x+2,ly+13)});
- for(let r=0;r<7;r++){const y=TL.y0+TL.lh*r;cx.strokeStyle='rgba(46,42,36,.13)';cx.beginPath();cx.moveTo(TL.x0-8,y+TL.lh);cx.lineTo(TL.x1,y+TL.lh);cx.stroke();
-  cx.fillStyle='#2e2a24';cx.font='13px "Noto Serif SC",serif';cx.textAlign='right';cx.fillText(REG[r],TL.x0-14,y+TL.lh/2);cx.fillStyle='#6b5f4e';cx.font='italic 13px "Cormorant Garamond",serif';cx.fillText(REGE[r],TL.x0-14,y+TL.lh/2+13)}
- cx.textAlign='center';cx.fillStyle='rgba(107,95,78,.9)';cx.font='12px "Noto Serif SC",serif';
- for(let y=0;y<=2000;y+=250){const x=tx(y);cx.fillText(y===0?'公元元年 1 CE':y,x,TL.y0+TL.lh*7+16);cx.strokeStyle='rgba(46,42,36,.1)';cx.beginPath();cx.moveTo(x,TL.y0);cx.lineTo(x,TL.y0+TL.lh*7);cx.stroke()}
+ for(let r=0;r<7;r++){const y=TL.y0+TL.lh*r;cx.strokeStyle='rgba(30,28,26,.13)';cx.beginPath();cx.moveTo(TL.x0-8,y+TL.lh);cx.lineTo(TL.x1,y+TL.lh);cx.stroke();
+  cx.fillStyle='#1e1c1a';cx.font='13px "Noto Serif SC",serif';cx.textAlign='right';cx.fillText(REG[r],TL.x0-14,y+TL.lh/2);cx.fillStyle='#625c54';cx.font='italic 13px "Cormorant Garamond",serif';cx.fillText(REGE[r],TL.x0-14,y+TL.lh/2+13)}
+ cx.textAlign='center';cx.fillStyle='rgba(98,92,84,.9)';cx.font='12px "Noto Serif SC",serif';
+ for(let y=0;y<=2000;y+=250){const x=tx(y);cx.fillText(y===0?'公元元年 1 CE':y,x,TL.y0+TL.lh*7+16);cx.strokeStyle='rgba(30,28,26,.1)';cx.beginPath();cx.moveTo(x,TL.y0);cx.lineTo(x,TL.y0+TL.lh*7);cx.stroke()}
  // wall label
- cx.textAlign='left';cx.fillStyle='rgba(107,95,78,.9)';cx.font='13px "Noto Serif SC",serif';cx.fillText('千佛壁 · 亮框大龛：结同一手印的造像　淡褐小龛：敦煌同期的 Met 藏品',TL.x0,WALL.y0-40);cx.font='italic 14px "Cormorant Garamond",serif';cx.fillText('Thousand-Buddha wall · framed niches: statues forming the same mudra; small sepia niches: Met objects from the Dunhuang era',TL.x0,WALL.y0-24);
- const ux=tx(2026),uy=TL.y0+TL.lh*7+36;cx.fillStyle='#c8442c';cx.beginPath();cx.arc(ux-6,uy,6+Math.sin(performance.now()/400),0,Math.PI*2);cx.fill();
+ cx.textAlign='left';cx.fillStyle='rgba(98,92,84,.9)';cx.font='13px "Noto Serif SC",serif';cx.fillText('千佛壁 · 亮框大龛：结同一手印的造像　淡褐小龛：敦煌同期的 Met 藏品',TL.x0,WALL.y0-40);cx.font='italic 14px "Cormorant Garamond",serif';cx.fillText('Thousand-Buddha wall · framed niches: statues forming the same mudra; small sepia niches: Met objects from the Dunhuang era',TL.x0,WALL.y0-24);
+ const ux=tx(2026),uy=TL.y0+TL.lh*7+36;cx.fillStyle='#c4432b';cx.beginPath();cx.arc(ux-6,uy,6+Math.sin(performance.now()/400),0,Math.PI*2);cx.fill();
  cx.textAlign='right';cx.font='15px "Ma Shan Zheng",serif';cx.fillText('你 You · 2026',ux-18,uy+5);
  cx.restore();
 }
 function drawFocus(a){
  if(a<=0||st.focusX<0)return;const x=st.focusX;cx.save();cx.globalAlpha=a;
- const g=cx.createLinearGradient(x-60,0,x+60,0);g.addColorStop(0,'rgba(180,132,84,0)');g.addColorStop(.5,'rgba(180,132,84,.14)');g.addColorStop(1,'rgba(180,132,84,0)');cx.fillStyle=g;cx.fillRect(x-60,WALL.y0-20,120,TL.y0+TL.lh*7-WALL.y0+20);
- cx.strokeStyle='#b48454';cx.lineWidth=1.2;cx.beginPath();cx.moveTo(x,WALL.y0-20);cx.lineTo(x,TL.y0+TL.lh*7);cx.stroke();
- cx.fillStyle='#843c24';cx.font='14px "Noto Serif SC",serif';cx.textAlign='center';const y=Math.round(st.focusYear);cx.fillText(y<0?'公元前 '+(-y)+' BCE':'公元 '+y+' CE',x,TL.y0+TL.lh*7+34);
+ const g=cx.createLinearGradient(x-60,0,x+60,0);g.addColorStop(0,'rgba(30,28,26,0)');g.addColorStop(.5,'rgba(30,28,26,.14)');g.addColorStop(1,'rgba(30,28,26,0)');cx.fillStyle=g;cx.fillRect(x-60,WALL.y0-20,120,TL.y0+TL.lh*7-WALL.y0+20);
+ cx.strokeStyle='#8a8379';cx.lineWidth=1.2;cx.beginPath();cx.moveTo(x,WALL.y0-20);cx.lineTo(x,TL.y0+TL.lh*7);cx.stroke();
+ cx.fillStyle='#8e2f1e';cx.font='14px "Noto Serif SC",serif';cx.textAlign='center';const y=Math.round(st.focusYear);cx.fillText(y<0?'公元前 '+(-y)+' BCE':'公元 '+y+' CE',x,TL.y0+TL.lh*7+34);
  cx.restore();
 }
 let lastF=performance.now();
@@ -331,10 +404,10 @@ function frame(now){
  const target=st.mode;st.modeT=target>st.modeT?Math.min(1,st.modeT+fdt/5):Math.max(0,st.modeT-fdt/2.5);
  const p=st.modeT,going=target===1;
  // paper wash: leaves trails while sand is moving
- const moving=p>0&&p<1;cx.globalAlpha=moving?.22:1;cx.fillStyle='#ede2cb';cx.fillRect(0,0,W,H);cx.globalAlpha=1;
+ const moving=p>0&&p<1;cx.globalAlpha=moving?.22:1;cx.fillStyle='#ebe6dd';cx.fillRect(0,0,W,H);cx.globalAlpha=1;
  drawMandalaGuides(1-p*2.5);
  const tlA=clamp((p-.55)/.3);drawTimelineGuides(tlA);drawRoute(going?clamp((p-.35)/.55):tlA);
- const rot=t*.02*(1-p),key=st.key;
+ const rot=0,key=st.key;
  const glowA=st.step>=1&&key?Math.min(1,st.prog*1.2+(st.step>=2?1:0)):0;
  const ca=Math.cos(rot),sa=Math.sin(rot);
  for(const g of G){
@@ -353,7 +426,7 @@ function frame(now){
   g.x+=(gx-g.x)*.22;g.yy+=(gy-g.yy)*.22;
   const hit=key&&g.labs.includes(key);
   let rad=1.9,col=DCOL[g.d],al=.9;
-  if(key&&st.step>=1){if(hit){rad=1.9+2.6*glowA;col='#5e8c74';al=1}else{al=.9-.55*glowA}}
+  if(key&&st.step>=1){if(hit){rad=1.9+2.6*glowA;col='#c4432b';al=1}else{al=.9-.55*glowA}}
   if(p>=1&&st.focusX>=0&&!hit){const d=Math.abs(g.x-st.focusX);if(d<50){rad*=1+.8*(1-d/50);al=Math.min(1,al+.4*(1-d/50))}}
   grain(g,g.x,g.yy,rad,col,al);
  }
@@ -382,7 +455,7 @@ function blowText(text){
  if(!text)return;const oc=document.createElement('canvas'),fs=Math.min(44,W/(text.length+2));oc.width=W;oc.height=fs*2;const o=oc.getContext('2d');
  o.font=`${fs}px "Ma Shan Zheng",serif`;o.fillStyle='#000';o.textAlign='center';o.fillText(text,W/2,fs*1.3);
  const d=o.getImageData(0,0,oc.width,oc.height).data,y0=H*.86;
- for(let y=0;y<oc.height;y+=3)for(let x=0;x<oc.width;x+=3)if(d[(y*oc.width+x)*4+3]>120)st.sand.push({x,y:y+y0,vx:0,vy:0,life:1,delay:(x/W)*1.2+Math.random()*.3,col:Math.random()<.5?'#2e2a24':'#9c543c'});
+ for(let y=0;y<oc.height;y+=3)for(let x=0;x<oc.width;x+=3)if(d[(y*oc.width+x)*4+3]>120)st.sand.push({x,y:y+y0,vx:0,vy:0,life:1,delay:(x/W)*1.2+Math.random()*.3,col:Math.random()<.5?'#1e1c1a':'#c4432b'});
 }
 function drawSand(){
  if(!st.sand.length)return;const dt=1/60;
@@ -431,7 +504,7 @@ function handSVG(o){const h=hand(o),p=h.pts,f=n=>n.map(v=>v.toFixed(1)).join(','
  const fa=h.P(h.W,-190,0),poly=[h.P(h.W,0,34*h.m*ws),p[1],p[2],p[5],p[9],p[13],p[17],h.P(h.W,0,-34*h.m*ws)].map(f).join(' ');
  const bones=[];[[1,2,3,4],[5,6,7,8],[9,10,11,12],[13,14,15,16],[17,18,19,20]].forEach((c,i)=>{for(let j=0;j<3;j++)bones.push([p[c[j]],p[c[j+1]],BW[i]*fw])});
  const L=(a,b,w,c)=>`<line x1="${a[0].toFixed(1)}" y1="${a[1].toFixed(1)}" x2="${b[0].toFixed(1)}" y2="${b[1].toFixed(1)}" stroke-width="${w}" stroke="${c}" stroke-linecap="round"/>`;
- return `<g>${L(h.W,fa,66*ws+5,'#2e2a24')}<polygon points="${poly}" fill="#2e2a24" stroke="#2e2a24" stroke-width="5" stroke-linejoin="round"/>${bones.map(b=>L(b[0],b[1],b[2]+5,'#2e2a24')).join('')}${L(h.W,fa,66*ws,'#ede2cb')}<polygon points="${poly}" fill="#ede2cb"/>${bones.map(b=>L(b[0],b[1],b[2],'#ede2cb')).join('')}</g>`}
+ return `<g>${L(h.W,fa,66*ws+5,'#1e1c1a')}<polygon points="${poly}" fill="#1e1c1a" stroke="#1e1c1a" stroke-width="5" stroke-linejoin="round"/>${bones.map(b=>L(b[0],b[1],b[2]+5,'#1e1c1a')).join('')}${L(h.W,fa,66*ws,'#ebe6dd')}<polygon points="${poly}" fill="#ebe6dd"/>${bones.map(b=>L(b[0],b[1],b[2],'#ebe6dd')).join('')}</g>`}
 
 /* ---------- live hand (MediaPipe) ---------- */
 const hc=document.getElementById('hc'),hx=hc.getContext('2d'),vid=document.getElementById('vid'),statusEl=document.getElementById('status');
@@ -475,18 +548,18 @@ function drawLive(){
  const p=st.prog;
  // lotus seat
  const hands=lastHands;let wx=300,wy=560;if(hands.length){wx=hands.reduce((s,h)=>s+h[0].x,0)/hands.length*600;wy=hands.reduce((s,h)=>s+h[0].y,0)/hands.length*600}
- if(p>0.02){hx.save();hx.translate(wx,Math.min(590,wy+30));hx.scale(p*1.6,p*1.6);for(let i=-4;i<=4;i++){hx.save();hx.rotate(i*17*R);const len=58-Math.abs(i)*5;hx.beginPath();hx.moveTo(0,0);hx.bezierCurveTo(-14,-len*.45*-1,-9,len*.85,0,len);hx.bezierCurveTo(9,len*.85,14,len*.45,0,0);hx.fillStyle='#e2d3b4';hx.strokeStyle='#2e2a24';hx.lineWidth=1.6/(p*1.6);hx.fill();hx.stroke();hx.restore()}hx.restore()}
+ if(p>0.02){hx.save();hx.translate(wx,Math.min(590,wy+30));hx.scale(p*1.6,p*1.6);for(let i=-4;i<=4;i++){hx.save();hx.rotate(i*17*R);const len=58-Math.abs(i)*5;hx.beginPath();hx.moveTo(0,0);hx.bezierCurveTo(-14,-len*.45*-1,-9,len*.85,0,len);hx.bezierCurveTo(9,len*.85,14,len*.45,0,0);hx.fillStyle='#ddd6ca';hx.strokeStyle='#1e1c1a';hx.lineWidth=1.6/(p*1.6);hx.fill();hx.stroke();hx.restore()}hx.restore()}
  const CON=[[0,1,2,3,4],[0,5,6,7,8],[9,10,11,12],[13,14,15,16],[0,17,18,19,20],[5,9,13,17]];
  for(const h of hands){const P=h.map(q=>[q.x*600,q.y*600]);
   // palm fill
   hx.beginPath();[0,1,5,9,13,17].forEach((i,j)=>j?hx.lineTo(...P[i]):hx.moveTo(...P[i]));hx.closePath();
-  hx.fillStyle=`rgba(94,140,116,${.12+.78*p})`;hx.fill();
-  hx.strokeStyle='#2e2a24';hx.lineCap='round';hx.lineJoin='round';
+  hx.fillStyle=`rgba(196,67,43,${.12+.78*p})`;hx.fill();
+  hx.strokeStyle='#1e1c1a';hx.lineCap='round';hx.lineJoin='round';
   CON.forEach(c=>{hx.lineWidth=c.length===4&&c[0]===5?2:3.2;hx.beginPath();c.forEach((i,j)=>j?hx.lineTo(...P[i]):hx.moveTo(...P[i]));hx.stroke()});
   // fingers fill as thick green strokes
-  hx.strokeStyle=`rgba(94,140,116,${.1+.7*p})`;hx.lineWidth=14;[[1,2,3,4],[5,6,7,8],[9,10,11,12],[13,14,15,16],[17,18,19,20]].forEach(c=>{hx.beginPath();c.forEach((i,j)=>j?hx.lineTo(...P[i]):hx.moveTo(...P[i]));hx.stroke()});
-  hx.fillStyle='#b48454';[4,8,12,16,20].forEach(i=>{hx.beginPath();hx.arc(...P[i],3.4,0,Math.PI*2);hx.fill()})}
- if(!hands.length&&!simHold){hx.fillStyle='rgba(107,95,78,.8)';hx.font='16px "Noto Serif SC",serif';hx.textAlign='center';hx.fillText(camOK?'把手伸到镜头前 · Raise your hand to the camera':'',300,40)}
+  hx.strokeStyle=`rgba(196,67,43,${.1+.7*p})`;hx.lineWidth=14;[[1,2,3,4],[5,6,7,8],[9,10,11,12],[13,14,15,16],[17,18,19,20]].forEach(c=>{hx.beginPath();c.forEach((i,j)=>j?hx.lineTo(...P[i]):hx.moveTo(...P[i]));hx.stroke()});
+  hx.fillStyle='#8a8379';[4,8,12,16,20].forEach(i=>{hx.beginPath();hx.arc(...P[i],3.4,0,Math.PI*2);hx.fill()})}
+ if(!hands.length&&!simHold){hx.fillStyle='rgba(98,92,84,.8)';hx.font='16px "Noto Serif SC",serif';hx.textAlign='center';hx.fillText(camOK?'把手伸到镜头前 · Raise your hand to the camera':'',300,40)}
 }
 
 /* ---------- flow ---------- */
@@ -531,6 +604,7 @@ const sim=$('sim');sim.addEventListener('pointerdown',e=>{e.preventDefault();sim
 addEventListener('keydown',e=>{if(e.code==='Space'&&st.step===1&&document.activeElement.tagName!=='INPUT'){e.preventDefault();simHold=true}});
 addEventListener('keyup',e=>{if(e.code==='Space')simHold=false});
 
+document.getElementById('legbtn').addEventListener('click',e=>{const l=document.getElementById('legend');l.classList.toggle('open');e.currentTarget.setAttribute('aria-expanded',l.classList.contains('open'))});
 size();seals();setSteps();announce(0);requestAnimationFrame(frame);requestAnimationFrame(tick);
 </script>
 </body>
