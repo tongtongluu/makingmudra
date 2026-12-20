@@ -137,6 +137,11 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--red);outline-of
 html.light{background:#f1efea}
 html.light body{filter:invert(1) hue-rotate(180deg)}
 html.light img,html.light video{filter:invert(1) hue-rotate(180deg)}
+#allt{position:fixed;top:22px;right:24px;z-index:7;display:flex;align-items:center;gap:10px;background:none;border:0;color:var(--soft);font:500 12px/1 -apple-system,"PingFang SC","Noto Sans SC",sans-serif;cursor:pointer;letter-spacing:.02em}
+#allt i{position:relative;width:34px;height:20px;border-radius:999px;background:rgba(236,231,223,.14);transition:background .25s}
+#allt i::after{content:"";position:absolute;top:3px;left:3px;width:14px;height:14px;border-radius:50%;background:#ece7df;transition:transform .25s}
+#allt[aria-pressed="true"] i{background:var(--rust)}#allt[aria-pressed="true"] i::after{transform:translateX(14px)}
+body:not(.home) #allt{display:none}
 </style>
 </head>
 <body>
@@ -146,6 +151,7 @@ html.light img,html.light video{filter:invert(1) hue-rotate(180deg)}
 <div id="announce"><div class="hf" id="an1"></div><div id="an2"></div></div>
 <div id="big" class="hidden"><div class="bx"><img id="bimg" alt=""><div class="bt"><div class="vt" id="bvt"></div><div><b id="btitle"></b><p class="cap" id="bmeta"></p><p class="cap">张开手掌或点击任意处关闭 · <a id="blink" target="_blank" rel="noopener">在 Met 查看 View at The Met</a><span class="e">Open your palm or click anywhere to close</span></p></div></div></div></div>
 <div id="seals"></div>
+<button id="allt" aria-pressed="false" title="关：只显示结着手印的造像；开：显示全部 Met 藏品"><span>全部藏品</span><i></i></button>
 
 <div id="ask">
   <div class="q">今天心里装着什么？<span>What is on your mind today?</span></div>
@@ -499,6 +505,7 @@ function frame(now){
  // 写下心事时，坛城往外推到画面边缘，中间空出来给字
  st.ghost+=((st.resp?1:0)-st.ghost)*Math.min(1,fdt*(st.resp?2:3));
  {const Z=st.resp?Math.min(W,H)*.5/(C.S*1.12):1;st.zoom+=(Z-st.zoom)*Math.min(1,fdt*(st.resp?1.6:3))}
+ st.allA+=(((st.step===0&&!st.showAll&&!st.resp)?0:1)-st.allA)*.08;
  if(document.body.classList.contains('home')!==(st.step===0))document.body.classList.toggle('home',st.step===0);
  PAR.x+=((mouse.x>=0?(mouse.x-W/2)/(W/2):0)-PAR.x)*.04;PAR.y+=((mouse.y>=0?(mouse.y-H/2)/(H/2):0)-PAR.y)*.04;
  // paper wash: leaves trails while sand is moving
@@ -530,6 +537,8 @@ function frame(now){
   if(!key&&g.labs.length&&st.step===0){rad=3+.6*Math.sin(t*1.2+g.rnd*9);col='#f7f3ec';al=1;if(g===st.hover)rad+=2.5}
   if(key&&(st.step>=1||st.resp)){if(hit){rad=1.9+2.6*glowA;col='#e2573b';al=1}else{al=.9-.55*glowA}}
   if(p>=1&&st.focusX>=0&&!hit){const d=Math.abs(g.x-st.focusX);if(d<50){rad*=1+.8*(1-d/50);al=Math.min(1,al+.4*(1-d/50))}}
+  // 首页默认只亮结着手印的「大星」；打开「全部藏品」才显示其余的沙粒
+  if(!g.labs.length)al*=st.allA;if(al<.01)continue;
   grain(g,g.x,g.yy,rad,col,al*(1-.55*hk));
  }
  cx.globalAlpha=1;
@@ -608,6 +617,8 @@ function drawSand(){
 let LIGHT=localStorage.getItem('mudra-theme')==='light';document.documentElement.classList.toggle('light',LIGHT);
 function onSun(){return st.step===0&&!st.resp&&Math.hypot(mouse.x-C.x,mouse.y-C.y)<Math.max(22,C.S*.16*st.zoom)}
 function toggleTheme(){LIGHT=!LIGHT;document.documentElement.classList.toggle('light',LIGHT);try{localStorage.setItem('mudra-theme',LIGHT?'light':'dark')}catch(e){}}
+st.showAll=false;st.allA=0;
+document.getElementById('allt').onclick=e=>{st.showAll=!st.showAll;e.currentTarget.setAttribute('aria-pressed',st.showAll)};
 let mouse={x:-1,y:-1};addEventListener('mousemove',e=>{mouse.x=e.clientX;mouse.y=e.clientY});
 const card=document.getElementById('card'),tip=document.getElementById('tip');
 function hoverCheck(){
@@ -619,7 +630,7 @@ function hoverCheck(){
  let best=null,bd=1e9;
  for(const g of G){const dx=g.x-mouse.x,dy=g.yy-mouse.y,d=dx*dx+dy*dy;if(d<bd){bd=d;best=g}}
  // 首页：40px 内有结手印的沙粒就吸过去，没有手印的沙粒不触发任何效果
- if(st.step===0){let lb=null,ld=1600;for(const g of G){if(!g.labs.length)continue;const dx=g.x-mouse.x,dy=g.yy-mouse.y,d=dx*dx+dy*dy;if(d<ld){ld=d;lb=g}}if(lb){best=lb;bd=0}}
+ if(st.step===0){let lb=null,ld=1600;for(const g of G){if(!g.labs.length)continue;const dx=g.x-mouse.x,dy=g.yy-mouse.y,d=dx*dx+dy*dy;if(d<ld){ld=d;lb=g}}if(lb){best=lb;bd=0}else if(!st.showAll)best=null}
  if(!best||bd>144){card.style.display=tip.style.display='none';cv.style.cursor='';
   if(st.rev&&st.step===0&&Math.hypot(mouse.x-st.rev.x,mouse.y-st.rev.y)<70){st.hover=st.rev.g;return}
   st.rev=null;st.hover=null;if(onSun())cv.style.cursor='pointer';return}
