@@ -334,11 +334,11 @@ const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
 
 /* ---------- 沙坛城：火焰圈 · 金刚杵圈 · 莲瓣圈 · 四门方城 ----------
    先用不透明的灰阶渐变画出结构，再逐像素加细磨砂噪点（中间调最强），得到柔和的颗粒质感。只在尺寸变化时重画。 */
-const MAND={cv:null,x:0,y:0,w:0,h:0};
+const MAND={cv:null,x:0,y:0,w:0,h:0};const SPIKE={};
 const PAP=[14,13,12],INKC=[236,231,223];
 // 磨砂：在灰阶上加细噪点，中间调最强，暗部和亮部收一点；边缘保持干净
 function frost(c,sz){
- const im=c.getImageData(0,0,sz,sz),px=im.data,pr=PAP[0],ir=INKC[0];
+ const im=c.getImageData(0,0,c.canvas.width,c.canvas.height),px=im.data,pr=PAP[0],ir=INKC[0];
  for(let i=0;i<px.length;i+=4){if(!px[i+3])continue;
   let t=(pr-px[i])/(pr-ir);const n=(Math.random()+Math.random()+Math.random()-1.5)/1.5;
   const amp=.05+.21*t*(1-t)*4+.06*t;t=Math.max(0,Math.min(1,t+n*amp));
@@ -358,9 +358,12 @@ function buildMandala(){
  const halo=c.createRadialGradient(0,0,Rv,0,0,Rf1+36);halo.addColorStop(0,g2(.22));halo.addColorStop(1,'rgba(14,13,12,0)');c.fillStyle=halo;c.beginPath();c.arc(0,0,Rf1+36,0,TAU);c.fill();
  // 1 火焰圈：长短相间的尖刺，根部墨黑、尖部渐淡
  const N=56;
- for(let i=0;i<N;i++){const a=i/N*TAU,long=i%2===0,r1=long?Rf1:Rv+R*.105,hw=TAU/N*(long?.6:.48);
-  const g=c.createRadialGradient(0,0,Rf0,0,0,r1);g.addColorStop(0,g2(1));g.addColorStop(.45,g2(.82));g.addColorStop(1,g2(long?.4:.3));
-  c.fillStyle=g;c.beginPath();c.moveTo(Math.cos(a-hw)*Rf0,Math.sin(a-hw)*Rf0);c.lineTo(Math.cos(a)*r1,Math.sin(a)*r1);c.lineTo(Math.cos(a+hw)*Rf0,Math.sin(a+hw)*Rf0);c.closePath();c.fill()}
+ // 尖刺不画进底图：各做一枚长刺、短刺的磨砂贴图，每帧按呼吸伸缩
+ SPIKE.N=N;SPIKE.Rf0=Rf0;SPIKE.sp=[true,false].map(long=>{const r1=long?Rf1:Rv+R*.105,hw=TAU/N*(long?.6:.48),x0=Rf0*Math.cos(hw)-3,len=r1-x0,hh=Rf0*Math.sin(hw)+2;
+  const sc=document.createElement('canvas');sc.width=Math.ceil((len+4)*d);sc.height=Math.ceil(hh*2*d);const k=sc.getContext('2d');k.setTransform(d,0,0,d,-x0*d,hh*d);
+  const g=k.createLinearGradient(Rf0*Math.cos(hw),0,r1,0);g.addColorStop(0,g2(1));g.addColorStop(.45,g2(.82));g.addColorStop(1,g2(long?.4:.3));
+  k.fillStyle=g;k.beginPath();k.moveTo(Math.cos(-hw)*Rf0,Math.sin(-hw)*Rf0);k.lineTo(r1,0);k.lineTo(Math.cos(hw)*Rf0,Math.sin(hw)*Rf0);k.closePath();k.fill();
+  frost(k,Math.max(sc.width,sc.height));return {cv:sc,x0,len,hh}});
  ring(Rv,Rf0+1);c.fillStyle=g2(1);c.fill();
  // 2 金刚杵圈：中灰渐变底 + 一圈墨色短杵
  const gv=c.createRadialGradient(0,0,Rl,0,0,Rv);gv.addColorStop(0,g2(.55));gv.addColorStop(1,g2(.85));ring(Rl,Rv);c.fillStyle=gv;c.fill();
@@ -408,7 +411,11 @@ function buildMandala(){
 function drawMandalaGuides(a){
  if(a<=0||!MAND.cv)return;cx.save();const hk=ease(clamp(hovA));cx.globalAlpha=a*(1-.45*hk);
  const sc=1+.04*hk,ox=MAND.x-C.x,oy=MAND.y-C.y;
- cx.save();cx.translate(C.x,C.y);cx.rotate(st.spin*.5+st.idle);cx.scale(sc,sc);cx.drawImage(MAND.cv,ox,oy,MAND.w,MAND.h);cx.restore();
+ cx.save();cx.translate(C.x,C.y);cx.rotate(st.spin*.5+st.idle);cx.scale(sc,sc);cx.drawImage(MAND.cv,ox,oy,MAND.w,MAND.h);
+ if(SPIKE.sp){const tt=performance.now()/1000,N=SPIKE.N;
+  for(let i=0;i<N;i++){const long=i%2===0,s=SPIKE.sp[long?0:1],ph=tt*.9-i/N*Math.PI*2*3,b=Math.sin(ph),f=long?1+.22*b:1-.28*b+.06*Math.sin(tt*1.7+i);
+   cx.save();cx.rotate(i/N*Math.PI*2);cx.translate(s.x0,0);cx.scale(f,1);cx.drawImage(s.cv,0,-s.hh,s.len+4,s.hh*2);cx.restore()}}
+ cx.restore();
  cx.save();cx.translate(C.x,C.y);cx.scale(sc,sc);cx.drawImage(MAND.cv2,ox,oy,MAND.w,MAND.h);cx.restore();cx.globalAlpha=a*(1-hk);
  cx.restore();
 }
