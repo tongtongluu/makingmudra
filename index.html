@@ -730,7 +730,7 @@ document.querySelectorAll('.camb').forEach(b=>b.onclick=()=>{if(camOK)stopCam();
 function toAsk(){st.resp=0;stopCam();closeBig();NICHES=[];st.focusX=-1;announce(0);st.step=0;st.key=null;st.prog=0;st.mode=0;st.blow=false;st.sand=[];$('ask').classList.remove('hidden');$('mud').classList.add('hidden');$('see').classList.add('hidden');$('legend').classList.add('hidden');setSteps()}
 function toMudra(k){st.step=1;st.key=k;st.prog=0;st.mode=0;const m=M[k];
  $('mname').textContent=m.n;$('msk').textContent=m.sk;$('mmean').textContent=m.mean;$('mmeanE').textContent=m.en;$('mtag').textContent=m.n;
- $('tsvg').innerHTML=m.hands.map(handSVG).join('');
+ $('tsvg').innerHTML=METHAND[k]?`<image href="${METHAND[k]}" x="10" y="10" width="380" height="380" opacity=".85"/>`:m.hands.map(handSVG).join('');
  $('hint').innerHTML=k==='dhyana'?'双手仰掌放在胸前偏下，两个拇指尖轻轻相触，保持三次呼吸。<span class="e">Rest both hands palms up below your chest, thumb tips touching, and hold for three breaths.</span>':'照着淡墨的手摆好，保持三次呼吸。<span class="e">Match the ink hand and hold for three breaths.</span>';
  $('ask').classList.add('hidden');$('see').classList.add('hidden');$('mud').classList.remove('hidden');$('legend').classList.add('hidden');
  st.sand=[];st.blow=false;blowText(st.text);setSteps();announce(1);initCam()}
