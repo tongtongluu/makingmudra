@@ -57,7 +57,10 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--red);outline-of
 #score i{display:block;height:100%;width:0;background:var(--green);transition:width .1s}
 #see{right:28px;top:70px;max-width:430px;padding:12px 16px}
 #see .big{font-size:24px;line-height:1.15}
-#legend{position:fixed;left:28px;top:196px;z-index:6;font-size:12px;line-height:1.6;color:var(--soft);max-width:250px}
+#legend{position:fixed;left:28px;bottom:22px;z-index:7;font-size:12px;line-height:1.6;color:var(--soft);max-width:300px}
+#legbtn{font-size:13px;min-height:34px;padding:0 12px;background:rgba(235,230,221,.94)}
+#legbody{display:none;margin-bottom:8px;background:rgba(235,230,221,.96);border:1px solid var(--ink);padding:12px 14px;box-shadow:0 18px 40px -26px #2a2622}
+#legend.open #legbody,#legend:hover #legbody,#legend:focus-within #legbody{display:block}
 #legend .e{margin-bottom:6px}
 #legend b{color:var(--ink);font-weight:600}
 .sw{display:inline-block;width:9px;height:9px;border-radius:50%;margin:0 3px 0 10px;vertical-align:middle}
@@ -107,8 +110,8 @@ footer{position:fixed;right:28px;bottom:2px;font-size:11px;line-height:1.4;color
   <div class="row"><button class="pri" id="again">再结一个印 · Again</button><button id="toM">散回坛城 · Scatter</button><button class="camb">关闭摄像头 · Camera off</button></div>
 </div>
 
-<div id="legend"><b>沙坛城读法</b>：每一粒沙是 Met 的一件佛教藏品（共 <span id="nall"></span> 件）。扇区是地区，越靠外年代越晚，方城里的四道宫墙分别是公元 500 / 1000 / 1500 / 2000 年。<span class="e">How to read the mandala: each grain is one Buddhist object at The Met. Sectors are regions; the further out, the later the date. The four palace walls mark 500, 1000, 1500 and 2000 CE.</span>
-形状 = 尊像：● 佛　❀ 菩萨　💧 观音　■ 罗汉弟子　◆ 曼荼罗　· 其他<span class="e">Shape = figure: ● Buddha　❀ bodhisattva　💧 Guanyin　■ arhat / disciple　◆ mandala　· other</span>质感 = 材质：实心粗颗粒是雕塑，带圈半透明是绘画<span class="e">Texture = medium: solid grains are sculpture, translucent rings are painting</span></div>
+<div id="legend"><div id="legbody"><b>沙坛城读法</b>：每一粒沙是 Met 的一件佛教藏品（共 <span id="nall"></span> 件）。扇区是地区，越靠外年代越晚，方城里的四道宫墙分别是公元 500 / 1000 / 1500 / 2000 年。<span class="e">How to read the mandala: each grain is one Buddhist object at The Met. Sectors are regions; the further out, the later the date. The four palace walls mark 500, 1000, 1500 and 2000 CE.</span>
+形状 = 尊像：● 佛　❀ 菩萨　💧 观音　■ 罗汉弟子　◆ 曼荼罗　· 其他<span class="e">Shape = figure: ● Buddha　❀ bodhisattva　💧 Guanyin　■ arhat / disciple　◆ mandala　· other</span>质感 = 材质：实心粗颗粒是雕塑，带圈半透明是绘画<span class="e">Texture = medium: solid grains are sculpture, translucent rings are painting</span></div><button id="legbtn" aria-expanded="false">读法 · How to read</button></div>
 <div id="card"><img id="cimg" alt=""><b id="ctitle"></b><span class="cap" id="cmeta"></span></div>
 <div id="tip"></div>
 <div id="status"></div>
@@ -189,12 +192,12 @@ function size(){DPR=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;c
 const Y0=-50,Y1=2030;
 let C={x:0,y:0,R:0,S:0},TL={x0:0,x1:0,y0:0,lh:0},WALL={y0:0,y1:0};
 function yr2r(y){return C.R*(.16+.84*Math.max(0,Math.min(1,(y-Y0)/(Y1-Y0))))}
-function sectorA(r){return -Math.PI/2+r*(Math.PI*2/7)}
+function sectorA(r){return -Math.PI/2-Math.PI/7+r*(Math.PI*2/7)}
 function tx(y){return TL.x0+(TL.x1-TL.x0)*(y-Y0)/(Y1-Y0)}
 function laneY(r){return TL.y0+TL.lh*(r+.5)}
 function layout(){
  const side=W>820?Math.min(W*.42,460):0;
- if(W>820){const x0=28+250+16+70,x1=W-side-20,y0=185,y1=H-52;C.x=(x0+x1)/2;C.y=(y0+y1)/2;C.R=Math.max(110,(Math.min(x1-x0,y1-y0)/2-30)/1.25)}
+ if(W>820){const x0=24,x1=W-side-12;C.x=(x0+x1)/2;C.y=H/2+8;C.R=Math.max(120,Math.min((H/2-58)/1.22,((x1-x0)/2-70)/1.22))}
  else{C.x=W/2;C.y=H*.5;C.R=Math.min(W*.3,(H*.7-90)/2.5)}
  C.S=C.R*.64;
  TL.x0=Math.max(150,W*.13);TL.x1=W-60;
@@ -276,59 +279,71 @@ const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
 const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
 
 /* ---------- 沙坛城：火焰圈 · 金刚杵圈 · 莲瓣圈 · 四门方城 ----------
-   结构先画成一张"浓淡图"，再逐像素随机点化，得到沙粒/颗粒质感。只在尺寸变化时重画。 */
+   先用不透明的灰阶渐变画出结构，再逐像素加细磨砂噪点（中间调最强），得到柔和的颗粒质感。只在尺寸变化时重画。 */
 const MAND={cv:null,x:0,y:0,w:0,h:0};
+const PAP=[235,230,221],INKC=[24,22,20];
 function buildMandala(){
- const R=C.R,S=C.S,Rc=S*Math.SQRT2*1.02,Rl=Rc+R*.075,Rv=Rl+R*.05,Rf0=Rv+R*.012,Rf1=Rv+R*.2;
+ const R=C.R,S=C.S,Rc=S*Math.SQRT2*1.02,Rl=Rc+R*.075,Rv=Rl+R*.05,Rf0=Rv+R*.012,Rf1=Rv+R*.17;
  Object.assign(C,{Rc,Rl,Rv,Rf1});
- const ext=Math.ceil(Rf1+6),d=DPR,sz=Math.ceil(ext*2*d);
+ const ext=Math.ceil(Rf1+40),d=DPR,sz=Math.ceil(ext*2*d);
  const o=document.createElement('canvas');o.width=o.height=sz;const c=o.getContext('2d');
  c.setTransform(d,0,0,d,ext*d,ext*d); // 原点 = 坛城中心
- const tone=(t)=>`rgba(0,0,0,${t})`,TAU=Math.PI*2;
+ const g2=(t)=>{t=Math.max(0,Math.min(1,t));return `rgb(${PAP.map((p,i)=>Math.round(p+(INKC[i]-p)*t)).join(',')})`};
+ const TAU=Math.PI*2;
  const ring=(r0,r1)=>{c.beginPath();c.arc(0,0,r1,0,TAU);c.arc(0,0,r0,0,TAU,true)};
- const circ=(r,lw,t)=>{c.beginPath();c.arc(0,0,r,0,TAU);c.lineWidth=lw;c.strokeStyle=tone(t);c.stroke()};
- // 1 火焰圈：长短相间的尖刺，根部浓、尖部淡
- const N=60;
- for(let i=0;i<N;i++){const a=i/N*TAU,long=i%2===0,r1=long?Rf1:Rv+R*.12,hw=TAU/N*(long?.62:.5);
-  const g=c.createRadialGradient(0,0,Rf0,0,0,r1);g.addColorStop(0,tone(.95));g.addColorStop(1,tone(long?.5:.35));
+ const circ=(r,lw,t)=>{c.beginPath();c.arc(0,0,r,0,TAU);c.lineWidth=lw;c.strokeStyle=g2(t);c.stroke()};
+ // 0 外晕：火焰圈后面一层极淡的喷雾
+ const halo=c.createRadialGradient(0,0,Rv,0,0,Rf1+36);halo.addColorStop(0,g2(.22));halo.addColorStop(1,'rgba(235,230,221,0)');c.fillStyle=halo;c.beginPath();c.arc(0,0,Rf1+36,0,TAU);c.fill();
+ // 1 火焰圈：长短相间的尖刺，根部墨黑、尖部渐淡
+ const N=56;
+ for(let i=0;i<N;i++){const a=i/N*TAU,long=i%2===0,r1=long?Rf1:Rv+R*.105,hw=TAU/N*(long?.6:.48);
+  const g=c.createRadialGradient(0,0,Rf0,0,0,r1);g.addColorStop(0,g2(1));g.addColorStop(.45,g2(.82));g.addColorStop(1,g2(long?.4:.3));
   c.fillStyle=g;c.beginPath();c.moveTo(Math.cos(a-hw)*Rf0,Math.sin(a-hw)*Rf0);c.lineTo(Math.cos(a)*r1,Math.sin(a)*r1);c.lineTo(Math.cos(a+hw)*Rf0,Math.sin(a+hw)*Rf0);c.closePath();c.fill()}
- ring(Rv,Rf0+1);c.fillStyle=tone(.95);c.fill();
- // 2 金刚杵圈：浅底 + 一圈短杵
- ring(Rl,Rv);c.fillStyle=tone(.16);c.fill();circ(Rl,1.2,.85);
- const NV=Math.round(Rv/5.5);c.fillStyle=tone(.7);
- for(let i=0;i<NV;i++){const a=i/NV*TAU,rm=(Rl+Rv)/2;c.save();c.rotate(a);c.fillRect(rm-(Rv-Rl)*.3,-.9,(Rv-Rl)*.6,1.8);c.beginPath();c.arc(rm-(Rv-Rl)*.3,0,1.6,0,TAU);c.arc(rm+(Rv-Rl)*.3,0,1.6,0,TAU);c.fill();c.restore()}
- // 3 莲瓣圈
- const NP=32;
+ ring(Rv,Rf0+1);c.fillStyle=g2(1);c.fill();
+ // 2 金刚杵圈：中灰渐变底 + 一圈墨色短杵
+ const gv=c.createRadialGradient(0,0,Rl,0,0,Rv);gv.addColorStop(0,g2(.55));gv.addColorStop(1,g2(.85));ring(Rl,Rv);c.fillStyle=gv;c.fill();
+ const NV=Math.round(Rv/6.5);c.fillStyle=g2(1);
+ for(let i=0;i<NV;i++){const a=i/NV*TAU,rm=(Rl+Rv)/2,hl=(Rv-Rl)*.3;c.save();c.rotate(a);c.fillRect(rm-hl,-1.1,hl*2,2.2);c.beginPath();c.arc(rm-hl,0,2,0,TAU);c.arc(rm+hl,0,2,0,TAU);c.fill();c.restore()}
+ // 3 莲瓣圈：每瓣由根部墨色渐变到瓣尖纸色
+ ring(Rc,Rl);c.fillStyle=g2(.08);c.fill();
+ const NP=28;
  for(let i=0;i<NP;i++){const a=(i+.5)/NP*TAU,hw=TAU/NP*.5;c.save();c.rotate(a);
-  const g=c.createLinearGradient(Rc,0,Rl,0);g.addColorStop(0,tone(.55));g.addColorStop(1,tone(.08));
-  c.beginPath();c.moveTo(Rc*Math.cos(hw),-Rc*Math.sin(hw));c.quadraticCurveTo(Rl*.99,-Rc*Math.sin(hw)*1.05,Rl,0);c.quadraticCurveTo(Rl*.99,Rc*Math.sin(hw)*1.05,Rc*Math.cos(hw),Rc*Math.sin(hw));c.closePath();
-  c.fillStyle=g;c.fill();c.lineWidth=.9;c.strokeStyle=tone(.8);c.stroke();c.restore()}
- circ(Rc,1.4,.9);
- // 4 方城外的四角庭院：由内向外渐浓的沙
- c.save();c.beginPath();c.arc(0,0,Rc,0,TAU);c.clip();
- const gy=c.createRadialGradient(0,0,S,0,0,Rc);gy.addColorStop(0,tone(.06));gy.addColorStop(1,tone(.4));c.fillStyle=gy;c.fillRect(-Rc,-Rc,Rc*2,Rc*2);
- c.globalCompositeOperation='destination-out';c.fillStyle='#000';c.fillRect(-S*1.08,-S*1.08,S*2.16,S*2.16);c.restore();
- // 5 宫墙外圈 + 四门（T 形门楼）
- const wall=(s0,s1,t)=>{c.beginPath();c.rect(-s1,-s1,s1*2,s1*2);c.rect(-s0,-s0,s0*2,s0*2);c.fillStyle=tone(t);c.fill('evenodd')};
- wall(S*1.01,S*1.08,.82);
+  const g=c.createLinearGradient(Rc,0,Rl,0);g.addColorStop(0,g2(.95));g.addColorStop(.55,g2(.55));g.addColorStop(1,g2(.18));
+  c.beginPath();c.moveTo(Rc*Math.cos(hw),-Rc*Math.sin(hw));c.quadraticCurveTo(Rl*.995,-Rc*Math.sin(hw)*1.05,Rl,0);c.quadraticCurveTo(Rl*.995,Rc*Math.sin(hw)*1.05,Rc*Math.cos(hw),Rc*Math.sin(hw));c.closePath();
+  c.fillStyle=g;c.fill();c.restore()}
+ circ(Rc,2,1);
+ // 4 方城外四角庭院：外深内浅的大块渐变
+ c.save();c.beginPath();c.arc(0,0,Rc-1,0,TAU);c.clip();
+ const gy=c.createRadialGradient(0,0,S*1.05,0,0,Rc);gy.addColorStop(0,g2(.18));gy.addColorStop(1,g2(.78));c.fillStyle=gy;c.fillRect(-Rc,-Rc,Rc*2,Rc*2);c.restore();
+ // 5 方城内：中心亮、四壁微暗，好让沙粒（藏品）读得清
+ const gi=c.createRadialGradient(0,0,S*.15,0,0,S*1.4);gi.addColorStop(0,g2(0));gi.addColorStop(1,g2(.2));c.fillStyle=gi;c.fillRect(-S*1.01,-S*1.01,S*2.02,S*2.02);
+ // 6 宫墙外圈 + 四门（T 形门楼），墨黑实体
+ const wall=(s0,s1,fill)=>{c.beginPath();c.rect(-s1,-s1,s1*2,s1*2);c.rect(-s0,-s0,s0*2,s0*2);c.fillStyle=fill;c.fill('evenodd')};
+ const gw=c.createRadialGradient(0,0,S,0,0,S*1.5);gw.addColorStop(0,g2(1));gw.addColorStop(1,g2(.8));
+ wall(S*1.01,S*1.1,gw);
  for(let q=0;q<4;q++){c.save();c.rotate(q*Math.PI/2);
-  c.beginPath();c.moveTo(-S*.3,-S*1.08);c.lineTo(-S*.3,-S*1.14);c.lineTo(-S*.2,-S*1.14);c.lineTo(-S*.2,-S*1.22);c.lineTo(S*.2,-S*1.22);c.lineTo(S*.2,-S*1.14);c.lineTo(S*.3,-S*1.14);c.lineTo(S*.3,-S*1.08);c.closePath();
-  c.fillStyle=tone(.82);c.fill();
-  // 门洞：宫墙在门口断开
-  c.globalCompositeOperation='destination-out';c.fillStyle='#000';c.fillRect(-S*.09,-S*1.23,S*.18,S*.24);c.restore()}
- // 6 年代宫墙：500 / 1000 / 1500（2000 年几乎就是外墙）
- [500,1000,1500].forEach(y=>{const s=yr2r(y)/C.R*S;c.lineWidth=1.6;c.strokeStyle=tone(.5);c.strokeRect(-s,-s,s*2,s*2)});
- // 7 扇区分界：细线，从中心莲台到外墙
+  c.beginPath();c.moveTo(-S*.32,-S*1.09);c.lineTo(-S*.32,-S*1.16);c.lineTo(-S*.21,-S*1.16);c.lineTo(-S*.21,-S*1.25);c.lineTo(S*.21,-S*1.25);c.lineTo(S*.21,-S*1.16);c.lineTo(S*.32,-S*1.16);c.lineTo(S*.32,-S*1.09);c.closePath();
+  c.fillStyle=gw;c.fill();
+  // 门洞
+  const gd=c.createLinearGradient(0,-S*1.26,0,-S*1.0);gd.addColorStop(0,g2(.5));gd.addColorStop(1,g2(.12));c.fillStyle=gd;c.fillRect(-S*.09,-S*1.255,S*.18,S*.255);c.restore()}
+ // 7 年代宫墙：500 / 1000 / 1500
+ [500,1000,1500].forEach(y=>{const s=yr2r(y)/C.R*S;c.lineWidth=1.4;c.strokeStyle=g2(.42);c.strokeRect(-s,-s,s*2,s*2)});
+ // 8 扇区分界
  for(let r=0;r<7;r++){const a=sectorA(r),ca=Math.cos(a),sa=Math.sin(a),k=1/Math.max(Math.abs(ca),Math.abs(sa));
-  c.beginPath();c.moveTo(ca*S*.16*k,sa*S*.16*k);c.lineTo(ca*S*k,sa*S*k);c.lineWidth=1;c.strokeStyle=tone(.28);c.stroke()}
- // 8 中心莲台：小太阳 + 一弯新月
- const r0=S*.085,r1=S*.135;
- for(let i=0;i<24;i++){const a=i/24*TAU,hw=TAU/24*.42,rr=i%2?r1*.9:r1;c.beginPath();c.moveTo(Math.cos(a-hw)*r0,Math.sin(a-hw)*r0);c.lineTo(Math.cos(a)*rr,Math.sin(a)*rr);c.lineTo(Math.cos(a+hw)*r0,Math.sin(a+hw)*r0);c.fillStyle=tone(.85);c.fill()}
- const gc=c.createRadialGradient(-r0*.3,-r0*.3,0,0,0,r0);gc.addColorStop(0,tone(.55));gc.addColorStop(1,tone(.98));c.beginPath();c.arc(0,0,r0,0,TAU);c.fillStyle=gc;c.fill();
- c.save();c.globalCompositeOperation='destination-out';c.beginPath();c.arc(r0*.08,0,r0*.6,0,TAU);c.fill();c.globalCompositeOperation='source-over';c.beginPath();c.arc(r0*.34,-r0*.1,r0*.56,0,TAU);c.fillStyle=tone(.95);c.fill();c.restore();
- // 点化：浓淡 → 随机沙粒
- const im=c.getImageData(0,0,sz,sz),px=im.data;
- for(let i=0;i<px.length;i+=4){const t=px[i+3]/255;px[i]=30;px[i+1]=28;px[i+2]=26;px[i+3]=Math.random()<Math.pow(t,.9)*1.04?255:0}
+  c.beginPath();c.moveTo(ca*S*.16*k,sa*S*.16*k);c.lineTo(ca*S*k,sa*S*k);c.lineWidth=1;c.strokeStyle=g2(.25);c.stroke()}
+ // 9 中心：小太阳 + 一弯新月
+ const r0=S*.085,r1=S*.14;
+ for(let i=0;i<24;i++){const a=i/24*TAU,hw=TAU/24*.42,rr=i%2?r1*.88:r1;const g=c.createRadialGradient(0,0,r0,0,0,rr);g.addColorStop(0,g2(1));g.addColorStop(1,g2(.45));
+  c.beginPath();c.moveTo(Math.cos(a-hw)*r0,Math.sin(a-hw)*r0);c.lineTo(Math.cos(a)*rr,Math.sin(a)*rr);c.lineTo(Math.cos(a+hw)*r0,Math.sin(a+hw)*r0);c.fillStyle=g;c.fill()}
+ const gc=c.createRadialGradient(-r0*.4,-r0*.4,0,0,0,r0);gc.addColorStop(0,g2(.12));gc.addColorStop(1,g2(.5));c.beginPath();c.arc(0,0,r0,0,TAU);c.fillStyle=gc;c.fill();
+ c.save();c.beginPath();c.arc(0,0,r0*.62,0,TAU);c.clip();const gm=c.createLinearGradient(-r0*.6,0,r0*.6,0);gm.addColorStop(0,g2(1));gm.addColorStop(1,g2(.7));c.fillStyle=gm;c.fillRect(-r0,-r0,r0*2,r0*2);
+ c.beginPath();c.arc(r0*.3,-r0*.12,r0*.56,0,TAU);c.fillStyle=g2(.15);c.fill();c.restore();
+ // 磨砂：在灰阶上加细噪点，中间调最强，暗部和亮部收一点；边缘保持干净
+ const im=c.getImageData(0,0,sz,sz),px=im.data,pr=PAP[0],ir=INKC[0];
+ for(let i=0;i<px.length;i+=4){if(!px[i+3])continue;
+  let t=(pr-px[i])/(pr-ir);const n=(Math.random()+Math.random()+Math.random()-1.5)/1.5;
+  const amp=.05+.21*t*(1-t)*4+.06*t;t=Math.max(0,Math.min(1,t+n*amp));
+  px[i]=pr+(ir-pr)*t;px[i+1]=PAP[1]+(INKC[1]-PAP[1])*t;px[i+2]=PAP[2]+(INKC[2]-PAP[2])*t}
  c.putImageData(im,0,0);
  Object.assign(MAND,{cv:o,x:C.x-ext,y:C.y-ext,w:ext*2,h:ext*2});
 }
@@ -341,8 +356,8 @@ function drawMandalaGuides(a){
  // 地区：写在火焰圈外
  for(let r=0;r<7;r++){const am=sectorA(r)+Math.PI/7,lr=C.Rf1+26;
   const lx=C.x+Math.cos(am)*lr,ly=C.y+Math.sin(am)*lr+4;cx.textAlign='center';
-  cx.fillStyle='rgba(30,28,26,.88)';cx.font='14px "Noto Serif SC",serif';cx.fillText(REG[r].split(' · ')[0],lx,ly);
-  cx.fillStyle='rgba(98,92,84,.9)';cx.font='italic 14px "Cormorant Garamond",serif';cx.fillText(REGE[r].split(' · ')[0],lx,ly+16)}
+  cx.fillStyle='rgba(30,28,26,.92)';cx.font='600 15px "Noto Serif SC",serif';cx.lineJoin='round';cx.lineWidth=5;cx.strokeStyle='rgba(235,230,221,.9)';cx.strokeText(REG[r].split(' · ')[0],lx,ly);cx.fillText(REG[r].split(' · ')[0],lx,ly);
+  cx.fillStyle='rgba(98,92,84,.9)';cx.font='italic 14px "Cormorant Garamond",serif';cx.strokeText(REGE[r].split(' · ')[0],lx,ly+16);cx.fillText(REGE[r].split(' · ')[0],lx,ly+16)}
  cx.restore();
 }
 // 传播路线：犍陀罗 → 丝路 → 敦煌 → 朝鲜 → 日本；支线 → 西藏、东南亚
@@ -589,6 +604,7 @@ const sim=$('sim');sim.addEventListener('pointerdown',e=>{e.preventDefault();sim
 addEventListener('keydown',e=>{if(e.code==='Space'&&st.step===1&&document.activeElement.tagName!=='INPUT'){e.preventDefault();simHold=true}});
 addEventListener('keyup',e=>{if(e.code==='Space')simHold=false});
 
+document.getElementById('legbtn').addEventListener('click',e=>{const l=document.getElementById('legend');l.classList.toggle('open');e.currentTarget.setAttribute('aria-expanded',l.classList.contains('open'))});
 size();seals();setSteps();announce(0);requestAnimationFrame(frame);requestAnimationFrame(tick);
 </script>
 </body>
