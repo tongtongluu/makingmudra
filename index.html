@@ -550,8 +550,11 @@ function sandText(text,fs,y0,step,size,colFn,delay0){const oc=document.createEle
  for(let y=0;y<oc.height;y+=step)for(let x=0;x<oc.width;x+=step)if(d[(Math.floor(y)*oc.width+Math.floor(x))*4+3]>110)st.sand.push({x,y:y+y0-fs*.75,vx:0,vy:0,life:1,s:size,delay:delay0+(x/W)*1.2+Math.random()*.3,col:colFn()})}
 function blowText(text){
  if(!text)return;const kw=keyword(text);
- const f2=Math.round(Math.min(150,W*.6/Math.max(2,kw.length),H*.2)),f1=Math.round(Math.max(15,Math.min(22,W*.5/Math.max(4,text.length))));
- sandText(text,f1,C.y-f2*.62-f1*1.4,1.5,1.3,()=>'#9d968c',0);
+ const f2=Math.round(Math.min(150,W*.6/Math.max(2,kw.length),H*.2)),f1=Math.round(Math.max(15,Math.min(22,W*.5/Math.max(4,text.length-kw.length))));
+ // 小字只留关键词以外的话，不重复大字
+ const i=text.indexOf(kw),pre=i<0?text:text.slice(0,i),post=i<0?'':text.slice(i+kw.length);
+ const rest=(pre.replace(/[\s，,。.！!？?、]+$/,'')+(pre.trim()&&post.trim()?' … ':'')+post.replace(/^[\s，,。.！!？?、]+/,'')).trim();
+ if(rest&&/[^\s，,。.！!？?、…]/.test(rest))sandText(rest,f1,C.y-f2*.62-f1*1.4,1.5,1.3,()=>'#9d968c',0);
  sandText(kw,f2,C.y+f2*.12,2,2.4,()=>Math.random()<.9?'#ece7df':'#e2573b',.15);
 }
 function drawSand(){
