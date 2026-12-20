@@ -134,7 +134,6 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--red);outline-of
 #big img{border-radius:14px;border:0}
 @media(max-width:820px){#mud{left:12px;right:12px;top:auto;bottom:12px;transform:none;width:auto}#see{top:12px}}
 /* 亮色模式：整页反相再转回色相，纸变亮、墨变深；照片和摄像头再反一次，保持原色 */
-body{transition:filter .7s ease;filter:invert(0) hue-rotate(0deg)}
 html.light{background:#f1efea}
 html.light body{filter:invert(1) hue-rotate(180deg)}
 html.light img,html.light video{filter:invert(1) hue-rotate(180deg)}
@@ -257,7 +256,10 @@ const M={
  anjali:{k:'孤',n:'合掌印',sk:'Añjali mudrā',mean:'双手掌心相合，举在胸前。造像里是礼敬与问候，向另一个人合起手来。',en:'Palms pressed together at the chest: reverence and greeting, turning toward another.',how:'双手掌心贴合，指尖朝上，放在胸前，保持三次呼吸。<span class="e">Press your palms together, fingertips up, in front of your chest, and hold for three breaths.</span>',hands:[{x:200,y:318,a:-90,m:-1,tr:-42}]}
 };
 const KEYS=Object.keys(M);
-const KW={abhaya:/怕|恐|担心|不安|焦虑|紧张|慌|害怕/,varada:/想要|希望|愿|求|缺|钱|工作|考|得不到/,dhyana:/乱|烦|停不|失眠|睡不|忙|躁|静不|累/,vitarka:/迷茫|不知道|选择|纠结|方向|困惑|怎么办|怀疑/,bhumisparsha:/不踏实|没底|飘|动摇|不被认可|否定|自卑|没有价值|站不稳|心虚/,dharmachakra:/卡住|停滞|拖延|开始|起步|重新|没动力|动不了|不想动|原地/,jnana:/矛盾|内耗|拧巴|分裂|两难|撕扯|不一致|言不由衷/,anjali:/孤独|一个人|寂寞|吵架|关系|朋友|家人|想念|思念|对不起|感谢|分手/};
+const KW={abhaya:/怕|恐|担心|不安|焦虑|紧张|慌|害怕/,varada:/想要|希望|愿|求|缺|钱|得不到|羡慕/,dhyana:/乱|烦|停不|失眠|睡不|忙|躁|静不|累/,vitarka:/迷茫|不知道|选择|纠结|方向|困惑|怎么办|怀疑/,bhumisparsha:/不踏实|没底|飘|动摇|不被认可|否定|自卑|没有价值|站不稳|心虚/,dharmachakra:/卡住|停滞|拖延|开始|起步|重新|没动力|动不了|不想动|原地/,jnana:/矛盾|内耗|拧巴|分裂|两难|撕扯|不一致|言不由衷/,anjali:/孤独|一个人|寂寞|吵架|关系|朋友|家人|想念|思念|对不起|感谢|谢谢|感恩|分手|开心|高兴|快乐|幸福|喜悦|满足|温暖|爱/};
+// 开心、感恩这类好心情 → 合掌印（向人合起手来，致意与感谢）；什么都没对上 → 禅定印（先坐下来，和它待一会儿），不再默认说法印
+KW.abhaya=/怕|恐|担心|不安|焦虑|紧张|慌|害怕|压力/;KW.dhyana=/乱|烦|停不|失眠|睡不|忙|躁|静不|累|生气|愤怒|气死|平静|放松/;KW.bhumisparsha=/不踏实|没底|飘|动摇|不被认可|否定|自卑|没有价值|站不稳|心虚|难过|伤心|失落|想哭|委屈/;
+function matchKey(v){let best=null;for(const k of KEYS){const m=v.match(KW[k]);if(m&&(best===null||m.index<best.i))best={k,i:m.index}}return best?best.k:'dhyana'}
 
 /* ---------- data ---------- */
 const labById={};MUDLAB.forEach(r=>{(labById[r[0]]=labById[r[0]]||[]).push(r)});
@@ -300,6 +302,11 @@ addEventListener('resize',size);
 /* ---------- 千佛壁 niches ---------- */
 const imgCache={};
 function getImg(f){if(!imgCache[f]){const im=new Image();im.decoding='async';im.src=IMG+f;imgCache[f]=im}return imgCache[f]}
+// 千佛壁缩略图：每张图只按需要的尺寸和滤镜画一次，不在每一帧里缩放大图、跑滤镜（那样会卡、会闪）
+const thumbCache={};
+function getThumb(f,gray){const key=f+(gray?'|g':'|c')+(LIGHT?'|l':'');if(thumbCache[key])return thumbCache[key];const im=getImg(f);if(!im.complete||!im.naturalWidth)return null;
+ const S=gray?120:360,o=document.createElement('canvas');o.width=o.height=S;const c=o.getContext('2d');const sc=Math.max(S/im.naturalWidth,S/im.naturalHeight)*1.05,iw=im.naturalWidth*sc,ih=im.naturalHeight*sc;
+ c.fillStyle='#1a1816';c.fillRect(0,0,S,S);c.filter=((LIGHT?'invert(1) hue-rotate(180deg) ':'')+(gray?'grayscale(1) brightness(.85)':''))||'none';c.drawImage(im,S/2-iw/2,S/2-ih*.42,iw,ih);return thumbCache[key]=o}
 let NICHES=[];
 function buildNiches(key){
  const seen=new Set(),list=[];
@@ -325,16 +332,16 @@ function drawNiche(n,focusK){
  // 光环：一圈细光芒（只给结同一手印的造像）
  if(n.hit){const N=28,r0=r+3,rr=r+7+4*(n.fk||0);for(let i=0;i<N;i++){const a=i/N*TAU,hw=TAU/N*.22,r1=i%2?rr:rr+5;cx.beginPath();cx.moveTo(x+Math.cos(a-hw)*r0,y+Math.sin(a-hw)*r0);cx.lineTo(x+Math.cos(a)*r1,y+Math.sin(a)*r1);cx.lineTo(x+Math.cos(a+hw)*r0,y+Math.sin(a+hw)*r0);cx.fillStyle='rgba(236,231,223,.55)';cx.fill()}}
  cx.save();cx.beginPath();cx.arc(x,y,r,0,TAU);cx.clip();cx.fillStyle='#1a1816';cx.fillRect(x-r,y-r,w,w);
- const im=getImg(n.img);if(im.complete&&im.naturalWidth){const sc=Math.max(w/im.naturalWidth,w/im.naturalHeight)*1.05;const iw=im.naturalWidth*sc,ih=im.naturalHeight*sc;
-  cx.filter=(LIGHT?'invert(1) hue-rotate(180deg) ':'')+(n.hit?'':'grayscale(1) brightness(.85)')||'none';cx.drawImage(im,x-iw/2,y-ih*.42,iw,ih);cx.filter='none'}
+ const th=getThumb(n.img,!n.hit);if(th)cx.drawImage(th,x-r,y-r,w,w);
  cx.restore();
  cx.beginPath();cx.arc(x,y,r,0,TAU);cx.strokeStyle=n.hit?'#ece7df':'rgba(236,231,223,.35)';cx.lineWidth=n.hit?1.4:.8;cx.stroke();
  if(n.hit){cx.beginPath();cx.arc(x,y+r+10,2.5,0,TAU);cx.fillStyle='#e2573b';cx.fill()}
  cx.restore();
- if(focusK>.4&&n.hit){ // vertical label
-  cx.save();cx.globalAlpha=Math.min(1,(focusK-.4)*2);const lx=x+w/2+16,ly=y-h/2;cx.strokeStyle='#e2573b';cx.lineWidth=1.5;cx.beginPath();cx.moveTo(lx-6,ly);cx.lineTo(lx-6,ly+Math.min(h,240));cx.stroke();
-  cx.fillStyle='#e2573b';cx.font='20px "PingFang SC","Noto Sans SC",sans-serif';const lab=M[st.key].n+' · '+(n.y<0?'前'+(-n.y):n.y)+'年';cx.save();cx.fillStyle='#9d968c';cx.font='12px "SF Pro Text","Helvetica Neue","Noto Sans SC",sans-serif';cx.translate(lx+22,ly+4);cx.rotate(Math.PI/2);cx.fillText(M[st.key].sk+' · '+(n.y<0?(-n.y)+' BCE':n.y+' CE'),0,0);cx.restore();[...lab].forEach((ch,i)=>cx.fillText(ch,lx,ly+18+i*21));
-  cx.fillStyle='#ece7df';cx.font='13px "PingFang SC","Noto Sans SC",sans-serif';const words=n.title.length>34?n.title.slice(0,34)+'…':n.title;cx.fillText(words,x-w/2,y+h/2+28);cx.fillStyle='#9d968c';cx.fillText(n.meta,x-w/2,y+h/2+46);cx.restore()}
+ if(focusK>.4&&n.hit){ // 标注：标题、地区年代、手印名，横排放在图下面，互不重叠
+  cx.save();cx.globalAlpha=Math.min(1,(focusK-.4)*2);cx.textAlign='center';const ty=y+h/2+30;
+  cx.fillStyle='#ece7df';cx.font='13px "PingFang SC","Noto Sans SC",sans-serif';cx.fillText(n.title.length>34?n.title.slice(0,34)+'…':n.title,x,ty);
+  cx.fillStyle='#9d968c';cx.font='12px "PingFang SC","Noto Sans SC",sans-serif';cx.fillText(n.meta,x,ty+18);
+  cx.fillStyle='#e2573b';cx.fillText(M[st.key].n+' '+M[st.key].sk,x,ty+38);cx.restore()}
 }
 
 /* ---------- grain shapes (尊像) & textures (材质) ---------- */
@@ -426,8 +433,8 @@ function buildMandala(){
   c.beginPath();c.moveTo(ca*S*.16*k,sa*S*.16*k);c.lineTo(ca*S*k,sa*S*k);c.lineWidth=1;c.strokeStyle=g2(.25);c.stroke()}
  // 9 中心：小太阳 + 一弯新月
  const r0=S*.085,r1=S*.14;
- for(let i=0;i<24;i++){const a=i/24*TAU,hw=TAU/24*.42,rr=i%2?r1*.88:r1;const g=c.createRadialGradient(0,0,r0,0,0,rr);g.addColorStop(0,g2(1));g.addColorStop(1,g2(.45));
-  c.beginPath();c.moveTo(Math.cos(a-hw)*r0,Math.sin(a-hw)*r0);c.lineTo(Math.cos(a)*rr,Math.sin(a)*rr);c.lineTo(Math.cos(a+hw)*r0,Math.sin(a+hw)*r0);c.fillStyle=g;c.fill()}
+ // 只留一圈细环，不再画尖刺（外圈已经有火焰）
+ c.beginPath();c.arc(0,0,r0*1.32,0,TAU);c.lineWidth=Math.max(1,S*.006);c.strokeStyle=g2(.7);c.stroke();
  const gc=c.createRadialGradient(-r0*.4,-r0*.4,0,0,0,r0);gc.addColorStop(0,g2(.12));gc.addColorStop(1,g2(.5));c.beginPath();c.arc(0,0,r0,0,TAU);c.fillStyle=gc;c.fill();
  c.save();c.beginPath();c.arc(0,0,r0*.62,0,TAU);c.clip();const gm=c.createLinearGradient(-r0*.6,0,r0*.6,0);gm.addColorStop(0,g2(1));gm.addColorStop(1,g2(.7));c.fillStyle=gm;c.fillRect(-r0,-r0,r0*2,r0*2);
  c.beginPath();c.arc(r0*.3,-r0*.12,r0*.56,0,TAU);c.fillStyle=g2(.15);c.fill();c.restore();
@@ -439,7 +446,7 @@ function drawMandalaGuides(a){
  const sc=1+.04*hk,ox=MAND.x-C.x,oy=MAND.y-C.y;
  cx.save();cx.translate(C.x,C.y);cx.rotate(st.spin*.5+st.idle);cx.scale(sc*st.zoom,sc*st.zoom);cx.drawImage(MAND.cv,ox,oy,MAND.w,MAND.h);
  if(SPIKE.sp){const tt=performance.now()/1000,N=SPIKE.N;
-  for(let i=0;i<N;i++){const long=i%2===0,s=SPIKE.sp[long?0:1],ph=tt*.9-i/N*Math.PI*2*3,b=Math.sin(ph),f=long?1+.22*b:1-.28*b+.06*Math.sin(tt*1.7+i);
+  for(let i=0;i<N;i++){const long=i%2===0,s=SPIKE.sp[long?0:1],ph=tt*.55+i*2.39996,b=Math.sin(ph),f=long?1+.2*b:1-.24*b;
    cx.save();cx.rotate(i/N*Math.PI*2);cx.translate(s.x0,0);cx.scale(f,1);cx.drawImage(s.cv,0,-s.hh,s.len+4,s.hh*2);cx.restore()}}
  cx.restore();
  cx.save();cx.translate(C.x,C.y);cx.scale(sc*st.zoom,sc*st.zoom);cx.drawImage(MAND.cv2,ox,oy,MAND.w,MAND.h);cx.restore();cx.globalAlpha=a*(1-hk);
@@ -519,6 +526,8 @@ function frame(now){
   g.x+=(gx-g.x)*.22;g.yy+=(gy-g.yy)*.22;
   const hit=key&&g.labs.includes(key);
   let rad=1.9,col=DCOL[g.d],al=.9;
+  // 首页：结着手印的沙粒更大更亮、轻轻闪，一眼能看出哪些能 hover 出手印
+  if(!key&&g.labs.length&&st.step===0){rad=3+.6*Math.sin(t*1.2+g.rnd*9);col='#f7f3ec';al=1;if(g===st.hover)rad+=2.5}
   if(key&&(st.step>=1||st.resp)){if(hit){rad=1.9+2.6*glowA;col='#e2573b';al=1}else{al=.9-.55*glowA}}
   if(p>=1&&st.focusX>=0&&!hit){const d=Math.abs(g.x-st.focusX);if(d<50){rad*=1+.8*(1-d/50);al=Math.min(1,al+.4*(1-d/50))}}
   grain(g,g.x,g.yy,rad,col,al*(1-.55*hk));
@@ -532,7 +541,8 @@ function frame(now){
    n.ts=n.base*(n.appear>0?1:0)*(1+(n.hit?2.2:1.6)*fk);n.s+=(n.ts-n.s)*.15;
    const lift=n.hit?fk*(WALL.y1-WALL.y0)*.05:0;n.x+= ((n.bx)-n.x)*.2;n.yy+=((n.by-lift)-n.yy)*.2;if(!n.x){n.x=n.bx;n.yy=n.by}
    if(n.hit&&d<bd){bd=d;best=n}}
-  st.focusNiche=bd<70?best:null;
+  // 迟滞：新候选要比当前的近 16px 才换，避免两张图之间来回跳
+  {const cur=st.focusNiche;const cd=cur?Math.abs(cur.bx-st.focusX):1e9;st.focusNiche=(cur&&cd<70&&(!best||bd>cd-16))?cur:(bd<70?best:null)}
   NICHES.filter(n=>!n.hit).forEach(n=>drawNiche(n,0));
   NICHES.filter(n=>n.hit&&n!==st.focusNiche).forEach(n=>drawNiche(n,n.fk));
   if(st.focusNiche)drawNiche(st.focusNiche,st.focusNiche.fk);
@@ -608,6 +618,8 @@ function hoverCheck(){
  if(st.step===2&&st.focusNiche&&mouse.y<TL.y0){tip.style.display='none';card.style.display='none';st.hover=null;cv.style.cursor='zoom-in';return}
  let best=null,bd=1e9;
  for(const g of G){const dx=g.x-mouse.x,dy=g.yy-mouse.y,d=dx*dx+dy*dy;if(d<bd){bd=d;best=g}}
+ // 首页：40px 内有结手印的沙粒就吸过去，没有手印的沙粒不触发任何效果
+ if(st.step===0){let lb=null,ld=1600;for(const g of G){if(!g.labs.length)continue;const dx=g.x-mouse.x,dy=g.yy-mouse.y,d=dx*dx+dy*dy;if(d<ld){ld=d;lb=g}}if(lb){best=lb;bd=0}}
  if(!best||bd>144){card.style.display=tip.style.display='none';cv.style.cursor='';
   if(st.rev&&st.step===0&&Math.hypot(mouse.x-st.rev.x,mouse.y-st.rev.y)<70){st.hover=st.rev.g;return}
   st.rev=null;st.hover=null;if(onSun())cv.style.cursor='pointer';return}
@@ -686,7 +698,7 @@ function buildHands(){
   c.putImageData(im,0,0);HANDIMG[k]=o});
 }
 function drawHoverHand(p){
- const g=st.hover,on=g&&p<.05&&!st.big&&st.step===0;if(on){hovKey=g.labs[0]||'none';hovLab=!!g.labs[0];hovG=g}
+ const g=st.hover,on=g&&g.labs.length>0&&p<.05&&!st.big&&st.step===0;if(on){hovKey=g.labs[0]||'none';hovLab=!!g.labs[0];hovG=g}
  hovA+=((on?1:0)-hovA)*(on?.45:.2);/* 出现要快，消失稍慢 */if(hovA<.01||!hovKey||!HANDIMG[hovKey])return;
  const a=ease(clamp(hovA)),r=C.S*.8,s=C.S*1.7*(.9+.1*a);cx.save();cx.globalAlpha=a;
  // 中央一块深色圆，把底下的沙粒压暗，手才读得清
@@ -770,7 +782,7 @@ let anT=0;function announce(i){$('an1').textContent=AN[i][0];$('an2').innerHTML=
 function seals(){$('seals').innerHTML=KEYS.map(k=>`<b class="${st.done.includes(k)?'on':''}" title="${M[k].n}">${M[k].k}</b>`).join('')}
 $('chips').innerHTML=KEYS.map(k=>`<button data-k="${k}" title="${M[k].n}">${M[k].k}</button>`).join('');
 $('chips').onclick=e=>{const k=e.target.dataset.k;if(k){st.text='';toMudra(k)}};
-$('go').onclick=()=>{const v=$('q').value.trim();respond(v,v?(KEYS.find(k=>KW[k].test(v))||'vitarka'):null)};
+$('go').onclick=()=>{const v=$('q').value.trim();respond(v,v?matchKey(v):null)};
 $('free').onclick=()=>respond('',null);
 // 写下心事 → 字在坛城中央化成沙 → 同一手印的沙粒亮起 → 直接展开成造像时间轴；结印放到那一页上，可选
 function respond(text,k){if(st.resp)return;if(!k){k=KEYS[Math.floor(Math.random()*KEYS.length)]}
