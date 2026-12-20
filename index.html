@@ -133,6 +133,11 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--red);outline-of
 #big .bx{border:0;border-radius:22px;background:rgba(30,28,26,.85);backdrop-filter:blur(24px)}
 #big img{border-radius:14px;border:0}
 @media(max-width:820px){#mud{left:12px;right:12px;top:auto;bottom:12px;transform:none;width:auto}#see{top:12px}}
+/* 亮色模式：整页反相再转回色相，纸变亮、墨变深；照片和摄像头再反一次，保持原色 */
+body{transition:filter .7s ease;filter:invert(0) hue-rotate(0deg)}
+html.light{background:#f1efea}
+html.light body{filter:invert(1) hue-rotate(180deg)}
+html.light img,html.light video{filter:invert(1) hue-rotate(180deg)}
 </style>
 </head>
 <body>
@@ -321,7 +326,7 @@ function drawNiche(n,focusK){
  if(n.hit){const N=28,r0=r+3,rr=r+7+4*(n.fk||0);for(let i=0;i<N;i++){const a=i/N*TAU,hw=TAU/N*.22,r1=i%2?rr:rr+5;cx.beginPath();cx.moveTo(x+Math.cos(a-hw)*r0,y+Math.sin(a-hw)*r0);cx.lineTo(x+Math.cos(a)*r1,y+Math.sin(a)*r1);cx.lineTo(x+Math.cos(a+hw)*r0,y+Math.sin(a+hw)*r0);cx.fillStyle='rgba(236,231,223,.55)';cx.fill()}}
  cx.save();cx.beginPath();cx.arc(x,y,r,0,TAU);cx.clip();cx.fillStyle='#1a1816';cx.fillRect(x-r,y-r,w,w);
  const im=getImg(n.img);if(im.complete&&im.naturalWidth){const sc=Math.max(w/im.naturalWidth,w/im.naturalHeight)*1.05;const iw=im.naturalWidth*sc,ih=im.naturalHeight*sc;
-  if(!n.hit)cx.filter='grayscale(1) brightness(.85)';cx.drawImage(im,x-iw/2,y-ih*.42,iw,ih);cx.filter='none'}
+  cx.filter=(LIGHT?'invert(1) hue-rotate(180deg) ':'')+(n.hit?'':'grayscale(1) brightness(.85)')||'none';cx.drawImage(im,x-iw/2,y-ih*.42,iw,ih);cx.filter='none'}
  cx.restore();
  cx.beginPath();cx.arc(x,y,r,0,TAU);cx.strokeStyle=n.hit?'#ece7df':'rgba(236,231,223,.35)';cx.lineWidth=n.hit?1.4:.8;cx.stroke();
  if(n.hit){cx.beginPath();cx.arc(x,y+r+10,2.5,0,TAU);cx.fillStyle='#e2573b';cx.fill()}
@@ -589,6 +594,10 @@ function drawSand(){
 }
 
 /* ---------- hover cards ---------- */
+// 中心的日月：点一下切换亮/暗
+let LIGHT=localStorage.getItem('mudra-theme')==='light';document.documentElement.classList.toggle('light',LIGHT);
+function onSun(){return st.step===0&&!st.resp&&Math.hypot(mouse.x-C.x,mouse.y-C.y)<Math.max(22,C.S*.16*st.zoom)}
+function toggleTheme(){LIGHT=!LIGHT;document.documentElement.classList.toggle('light',LIGHT);try{localStorage.setItem('mudra-theme',LIGHT?'light':'dark')}catch(e){}}
 let mouse={x:-1,y:-1};addEventListener('mousemove',e=>{mouse.x=e.clientX;mouse.y=e.clientY});
 const card=document.getElementById('card'),tip=document.getElementById('tip');
 function hoverCheck(){
@@ -601,14 +610,14 @@ function hoverCheck(){
  for(const g of G){const dx=g.x-mouse.x,dy=g.yy-mouse.y,d=dx*dx+dy*dy;if(d<bd){bd=d;best=g}}
  if(!best||bd>144){card.style.display=tip.style.display='none';cv.style.cursor='';
   if(st.rev&&st.step===0&&Math.hypot(mouse.x-st.rev.x,mouse.y-st.rev.y)<70){st.hover=st.rev.g;return}
-  st.rev=null;st.hover=null;return}
+  st.rev=null;st.hover=null;if(onSun())cv.style.cursor='pointer';return}
  st.hover=best;cv.style.cursor='pointer';if(st.step===0&&st.modeT<.01)st.rev={g:best,x:mouse.x,y:mouse.y};card.style.display='none';
  const px=Math.min(W-250,mouse.x+16),py=Math.min(H-60,mouse.y+12);
  tip.style.display='block';tip.style.left=px+'px';tip.style.top=py+'px';
  const lab=labById[best.id];tip.textContent=`${DZH[best.d]} · ${{s:'雕塑 sculpture',p:'绘画 painting',o:'其他 other'}[best.c]} · ${REG[best.r].split(' · ')[0]} ${REGE[best.r].split(' · ')[0]} · 约 c. ${best.y<0?(-best.y)+' BCE':best.y+' CE'}${lab?' · '+lab[0][2]:''}`;
 }
 addEventListener('mousemove',()=>{st.lastMouse=performance.now()});
-cv.addEventListener('click',()=>{if(st.step===2&&st.focusNiche&&mouse.y<TL.y0){openBig(st.focusNiche);return}if(st.hover)open('https://www.metmuseum.org/art/collection/search/'+st.hover.id,'_blank','noopener')});
+cv.addEventListener('click',()=>{if(onSun()){toggleTheme();return}if(st.step===2&&st.focusNiche&&mouse.y<TL.y0){openBig(st.focusNiche);return}if(st.hover)open('https://www.metmuseum.org/art/collection/search/'+st.hover.id,'_blank','noopener')});
 function openBig(n){st.big=n;$('bimg').src=IMG+n.img;$('btitle').textContent=n.title;$('bmeta').textContent=n.meta;$('bvt').textContent=n.hit?M[st.key].n:'敦煌同期';$('blink').href='https://www.metmuseum.org/art/collection/search/'+n.id;$('big').classList.remove('hidden')}
 function closeBig(){st.big=null;$('big').classList.add('hidden')}
 document.getElementById('big').addEventListener('click',e=>{if(e.target.tagName!=='A')closeBig()});
